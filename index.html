@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>세브란스 오케스트라 연습영상</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="연습영상">
+<script src="config.js"></script>
+<style>
+  :root{
+    --ink:#1d1d1f;
+    --muted:#66666b;
+    --faint:#b9b9c0;
+    --line:#e5e5ea;
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --soft:#f0f0f3;
+    --track:#e5e5ea;
+    --red:#ff1a1a;      /* 로고의 빨강 — 그림·막대에만 */
+    --acc:#c4000f;      /* 글자로 읽히는 빨강 */
+    --ok:#1b7f3b;
+    --radius:26px;
+    --spring:cubic-bezier(.3,1.7,.5,1);
+    --glide:cubic-bezier(.2,.95,.3,1);
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo",Pretendard,
+                "Noto Sans KR","맑은 고딕","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;line-height:1.45;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+  button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+  button:focus-visible,a:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+  svg{display:block;flex:none}
+
+  /* ── 누르는 느낌 — 살짝 눌렸다가 튕기듯 돌아옵니다 ── */
+  .btn,.iconbtn,.chip,.shx,.duepick button,.duechips button,.fillall button,.warnrow .acts button,.drop{
+    transition:transform .5s var(--spring),filter .3s,background .25s,color .25s,box-shadow .25s}
+  .btn:active,.iconbtn:active,.chip:active,.shx:active,.duepick button:active,.duechips button:active,
+  .fillall button:active,.warnrow .acts button:active,.drop:active{
+    transform:scale(.95);filter:brightness(.93);transition-duration:.09s}
+  .iconbtn:active,.shx:active,.chip:active,.duechips button:active{transform:scale(.88)}
+  .linkbtn,.del,.phead,.tabbar button,button.duetag{transition:opacity .35s}
+  .linkbtn:active,.del:active,.phead:active,.tabbar button:active,button.duetag:active{opacity:.45;transition-duration:.05s}
+  button.row{transition:background .45s}
+  button.row:active{background:#ececf0;transition-duration:.05s}
+
+  /* ── 상단바 ── */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:rgba(245,245,247,.86);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+    padding:calc(10px + env(safe-area-inset-top)) max(18px,calc(50% - 322px)) 8px;
+    display:flex;align-items:center;gap:10px;min-height:62px;
+  }
+  .brand{margin:0;flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--ink);
+         font-weight:400;font-size:20px;letter-spacing:0;line-height:1.2;white-space:nowrap;
+         font-family:Charter,"Bitstream Charter",ui-serif,"New York","Noto Serif",Cambria,Georgia,serif}
+  .brand i{font-style:normal;color:#e3000f}
+  .pagettl{flex:1;min-width:0}
+  .pagettl h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.6px;line-height:1.25}
+  .pagettl p{margin:1px 0 0;font-size:13px;color:var(--muted);line-height:1.35}
+  .pagettl h1,.pagettl p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.root #backBtn,body.root .pagettl{display:none}
+  body:not(.root) .brand,body:not(.root) .tabbar{display:none}
+  .iconbtn{width:44px;height:44px;border-radius:50%;flex:none;background:var(--card);
+           display:flex;align-items:center;justify-content:center}
+  .iconbtn.spinning svg{animation:sp .9s cubic-bezier(.5,.15,.4,.9) infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ── 단원 / 책임학번 전환 ── */
+  .tabbar{position:relative;display:flex;padding:4px;border-radius:26px;background:#e6e6eb;
+          width:calc(100% - 36px);max-width:644px;margin:6px auto 0}
+  .tabbar .ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:22px;
+               background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+  .tabbar.admin .ind{transform:translateX(100%)}
+  .tabbar button{position:relative;flex:1;min-height:44px;font-size:15px;font-weight:600}
+
+  main{max-width:680px;margin:0 auto;padding:12px 18px calc(44px + env(safe-area-inset-bottom))}
+  main.enter{animation:enter .4s var(--glide)}
+  @keyframes enter{from{opacity:0;transform:translateY(10px)}}
+
+  /* ── 공통 ── */
+  .card{background:var(--card);border-radius:var(--radius);overflow:hidden}
+  .sec-label{font-size:19px;font-weight:700;letter-spacing:-.6px;margin:28px 4px 10px;
+             display:flex;align-items:center;gap:7px}
+  .sec-label .count{color:var(--muted);font-weight:500;font-size:16px}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 20px;min-height:60px;width:100%;text-align:left;
+       background:none;position:relative}
+  .row + .row::before,.duerow + .duerow::before,.warnrow + .warnrow::before,.inputrow + .inputrow::before{
+    content:"";position:absolute;left:20px;right:20px;top:0;border-top:1px solid var(--line)}
+  .grow{flex:1;min-width:0}
+  .muted{color:var(--muted)}
+  .tiny{font-size:14px;line-height:1.45}
+  .chev{color:var(--faint);flex:none;margin:0 -4px 0 -4px}
+  .name{font-weight:600;letter-spacing:-.4px}
+  .sid{font-size:13px;color:var(--muted);font-weight:400}
+
+  /* ── 큰 숫자 ── */
+  .headline{margin:14px 4px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .headline h2{margin:0;font-size:32px;font-weight:700;letter-spacing:-1.4px;line-height:1.2;white-space:nowrap;
+               display:flex;align-items:center;gap:8px}
+  .headline h2 svg{color:var(--ok)}
+  .headline span{font-size:15px;color:var(--muted);padding-bottom:5px}
+  .meline{display:flex;align-items:center;gap:7px;margin:12px 4px 0;font-size:15px;color:var(--muted)}
+  .meline b{color:var(--ink);font-weight:600}
+  .meline + .headline{margin-top:2px}
+  .stats{display:flex;margin-top:16px}
+  .stats div{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+  .stats div + div{border-left:1px solid var(--line);padding-left:16px}
+  .stats b{display:block;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.5px;margin-top:1px}
+  .stats.card{padding:16px 20px;margin-top:14px}
+  .summary{margin:14px 4px 0}
+  .summary .lbl{font-size:15px;color:var(--muted)}
+  .summary .big{font-size:36px;font-weight:700;letter-spacing:-1.6px;line-height:1.2;margin:2px 0 14px}
+
+  /* ── 진행바 ── */
+  .bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+  .bar>span{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .8s var(--glide)}
+  .bar.hot>span{background:var(--red)}
+  .bar.done>span{background:var(--ok)}
+
+  /* ── 기한 카드 (지갑처럼 겹쳐진 카드) ── */
+  .passes{margin-top:4px}
+  .passes ~ *{position:relative}   /* 카드 그림자가 아래 버튼을 덮지 않게 */
+  .pass{position:relative;border-radius:var(--radius);background:var(--pc,#111114);color:#fff;padding-bottom:18px;
+        box-shadow:0 -1px 0 rgba(255,255,255,.14) inset,0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+  .pass + .pass{margin-top:-18px}
+  .pass:last-child{padding-bottom:0}
+  .pass.gray{background:#e3e3e8;color:#4a4a4f;box-shadow:none}
+  .phead{width:100%;min-height:70px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;
+         gap:10px;text-align:left;font-size:18px;font-weight:600;letter-spacing:-.5px;color:inherit}
+  .pass.gray .phead{font-size:16px;font-weight:400}
+  .phead .dd{font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .pass.gray .dd{font-weight:600}
+  .pass.open .pl{display:none}      /* 펼친 카드는 안에 크게 나오니 접혔을 때만 */
+  button.phead:focus-visible{outline-offset:-5px;border-radius:var(--radius)}
+  .pbody{display:grid;grid-template-rows:0fr;visibility:hidden;
+         transition:grid-template-rows .5s var(--glide),visibility 0s .5s}
+  .pass.open .pbody{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .5s var(--glide),visibility 0s}
+  .pin{overflow:hidden;min-height:0;position:relative;padding:0 22px}
+  .pin .mk{position:absolute;right:22px;top:0}
+  .pin .lbl{font-size:14px;opacity:.86}
+  .pin .num{font-size:clamp(32px,10.4vw,40px);font-weight:700;letter-spacing:-2px;line-height:1.2;white-space:nowrap}
+  .pin .bar{background:rgba(255,255,255,.24);margin:22px 0 18px}
+  .pin .bar>span{background:#fff}
+  .pin .btn{margin-bottom:20px}
+  .pin .line{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(0,0,0,.08);font-size:15px}
+  .pin .line:last-child{padding-bottom:20px}
+  .btn.white{background:#fff;color:#1d1d1f;min-height:50px;font-size:16px}
+
+  /* ── 상태 글자 ── */
+  .badge{font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;letter-spacing:-.4px}
+  .badge.left{color:var(--acc)}
+  .badge.done{color:var(--ok)}
+  .badge.none{color:var(--muted);font-weight:400}
+  .badge.warn{color:var(--acc)}
+  .parttag{font-size:14px;font-weight:400;color:var(--muted);margin-right:6px}
+  .dday{font-weight:600;white-space:nowrap;color:var(--muted);font-size:14px}
+  .dday.soon,.dday.over{color:var(--acc)}
+  .dday.done{color:var(--ok)}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--ink);
+          display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;letter-spacing:-.5px;flex:none}
+  .avatar.done{color:var(--ok)}
+
+  /* ── 파트 전환 칩 ── */
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:16px -18px 0;padding:2px 18px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:38px;padding:0 16px;border-radius:19px;background:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+  .chip.on{background:var(--ink);color:#fff}
+
+  /* ── 검색 ── */
+  .search{display:flex;align-items:center;gap:9px;background:#e6e6eb;border-radius:16px;padding:0 14px;min-height:48px;
+          margin-top:14px;color:var(--muted)}
+  .search input{border:0;outline:0;flex:1;background:none;font-size:16px;min-width:0;min-height:48px;color:var(--ink)}
+  .search input::placeholder,.field input::placeholder{color:#85858b}
+  .search .clr{padding:12px 4px}
+
+  /* ── 버튼 ── */
+  .btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:54px;padding:0 18px;
+       border-radius:27px;font-weight:600;font-size:17px;letter-spacing:-.3px}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.ghost{background:#fff}
+  .sheet .btn.ghost{background:var(--soft)}
+  .btn[disabled]{opacity:.35;pointer-events:none}
+  .btnrow{display:flex;gap:10px;margin-top:12px}
+  .btnrow .btn{flex:1}
+  .del{color:#8a8a90;flex:none;width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center}
+  .del + .del{margin-left:-10px}
+  .linkbtn{color:var(--acc);font-weight:600;font-size:15px;min-height:44px;letter-spacing:-.3px;white-space:nowrap}
+  .meline .linkbtn{color:var(--muted);font-weight:400;font-size:14px;min-height:36px}
+
+  .pickme{padding:30px 22px 22px;text-align:center;margin-top:16px}
+  .pickme .mk{margin:0 auto 18px}
+  .pickme p{margin:0 0 20px;font-size:16px;color:var(--muted);line-height:1.55}
+
+  /* ── 기한 고르기 ── */
+  .duepick{display:flex;flex-direction:column;gap:8px}
+  .duepick button{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;text-align:left;padding:10px 16px;
+                  border-radius:20px;background:var(--bg);box-shadow:inset 0 0 0 2px transparent}
+  .duepick button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+  .duepick .when{display:block;font-weight:600;letter-spacing:-.4px}
+  .duepick .dot{width:26px;height:26px;border-radius:50%;background:var(--track);color:#fff;flex:none;
+                display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .duepick .dot svg{display:none}
+  .duepick .on .dot{background:var(--ink)}
+  .duepick .on .dot svg{display:block;animation:pop .45s var(--spring)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}}
+  .duechips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .duechips button{min-height:36px;padding:0 13px;border-radius:18px;background:var(--soft);font-size:14px;font-weight:600}
+  .duechips button.on{background:var(--ink);color:#fff}
+  .duetag{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:400;color:var(--muted);margin-left:8px;letter-spacing:-.3px}
+  .duetag.late{color:var(--acc)}
+  button.duetag{color:var(--acc);font-weight:600;padding:8px 0;margin-top:-8px;margin-bottom:-8px}
+  button.duetag.exempt{display:flex;margin:0 0 -8px;text-align:left}
+
+  .empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:15px;line-height:1.6}
+
+  /* ── 잠금 화면 ── */
+  .lockscreen{padding:36px 22px 22px;text-align:center;margin-top:16px}
+  .lockscreen .ic{width:64px;height:64px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto}
+  .lockscreen h2{margin:16px 0 6px;font-size:22px;letter-spacing:-.8px}
+  .lockscreen p{margin:0 0 22px;font-size:15px;color:var(--muted);line-height:1.55}
+  .lockscreen input{width:100%;min-height:54px;padding:0 14px;border:0;border-radius:18px;
+                    background:var(--bg);outline:0;text-align:center;font-size:20px;letter-spacing:5px;
+                    box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s}
+
+  /* ── 결석 입력 ── */
+  .note{color:var(--muted);font-size:15px;line-height:1.55;margin:12px 4px 0}
+  .note b{color:var(--ink)}
+  .formcard{padding:20px;margin-top:12px}
+  .fillall{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .field .fillall input,.fillall input,.inputrow .mini input{width:52px;min-height:44px;padding:0 4px;text-align:center;border:0;
+    border-radius:12px;background:var(--bg);outline:0;font-size:16px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s}
+  .fillall span{font-size:14px;color:var(--muted)}
+  .fillall .br{flex-basis:100%;height:0}
+  .fillall button{flex:1;min-height:44px;padding:0 15px;border-radius:22px;background:var(--soft);font-weight:600;font-size:15px}
+  .inputrow{display:flex;align-items:center;gap:10px;padding:10px 20px;min-height:68px;position:relative}
+  .inputrow .who{flex:1;min-width:0}
+  .inputrow .mini{display:flex;align-items:center;gap:5px;flex:none}
+  .inputrow .mini span{font-size:14px;color:var(--muted)}
+  .inputrow.filled .mini input{background:var(--ink);color:#fff}
+  .savebar{position:sticky;bottom:0;z-index:40;margin:12px -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));
+           background:rgba(245,245,247,.86);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+  .savebar .tally{text-align:center;font-size:14px;color:var(--muted);margin-bottom:9px}
+  .savebar .tally b{color:var(--ink)}
+
+  /* ── 아래에서 올라오는 창 ── */
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:100;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));
+            display:flex;align-items:flex-end;justify-content:center;animation:fade .3s ease-out}
+  @keyframes fade{from{opacity:0}}
+  .sheet{position:relative;background:#fff;width:100%;max-width:560px;border-radius:36px;max-height:calc(100% - 12px - env(safe-area-inset-top));
+         overflow-y:auto;overscroll-behavior:contain;padding:26px 20px 22px;animation:rise .5s var(--glide)}
+  @keyframes rise{from{transform:translateY(105%)}}
+  .backdrop.leaving{pointer-events:none;opacity:0;transition:opacity .28s ease-in}
+  .backdrop.leaving .sheet{transform:translateY(105%);transition:transform .28s cubic-bezier(.5,0,.9,.5);animation:none}
+  .sheet .shx{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--muted);
+              display:flex;align-items:center;justify-content:center;z-index:2}
+  .sheet h2{margin:0 52px 3px 2px;font-size:22px;font-weight:700;letter-spacing:-.8px;line-height:1.3}
+  .sheet h2 .dday{font-size:16px;letter-spacing:-.3px;margin-left:4px}
+  .sheet .sub{margin:0 2px 18px;font-size:15px;color:var(--muted);line-height:1.5}
+  .sheet .card{background:var(--bg)}
+  .sheet .search{background:var(--bg)}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:15px;color:var(--muted);margin:0 2px 8px}
+  .field input,.field textarea{
+    width:100%;min-width:0;min-height:50px;padding:0 15px;border:0;border-radius:16px;background:var(--bg);outline:0;font-size:16px;
+    -webkit-appearance:none;appearance:none;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s}
+  .field input[type=date]::-webkit-date-and-time-value{text-align:left}
+  .field input:focus,.lockscreen input:focus,.inputrow .mini input:focus,.fillall input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+  .dur{display:flex;gap:8px;align-items:center}
+  .dur input{text-align:center}
+  .dur span{font-size:15px;color:var(--muted);flex:none}
+  .filecard{border-radius:20px;padding:16px;margin-bottom:10px;background:var(--bg)}
+  .filecard .fname{font-size:15px;font-weight:600;word-break:break-all;margin-bottom:12px;display:flex;gap:9px;align-items:center}
+  .filecard .fname svg{color:var(--muted)}
+  .filecard.bad{background:#fdf0f0}
+  .filecard .measured{display:flex;gap:26px;align-items:baseline}
+  .filecard .measured div{font-size:14px;color:var(--muted)}
+  .filecard .measured b{display:block;font-size:19px;color:var(--ink);margin-top:1px;letter-spacing:-.7px}
+  .filecard .measured .auto{font-size:13px;margin-top:2px}
+  .filecard .est{font-size:14px;color:var(--muted);margin-top:10px}
+  .failmsg{font-size:14px;color:var(--acc);line-height:1.6}
+  .failmsg b{display:block;margin-bottom:3px}
+  .excluded{font-size:14px;color:var(--acc);text-align:center;margin:4px 0 12px}
+
+  /* ── 영상 올리기 안내·진행 ── */
+  .notice{font-size:14px;line-height:1.55;color:var(--muted);margin:16px 2px 0}
+  .notice b{color:var(--ink);font-weight:600}
+  .devnote{font-size:14px;color:var(--muted);margin:4px 2px 0;line-height:1.55}
+  .devnote b{color:var(--ink);font-weight:600}
+  .drop{display:block;border-radius:22px;padding:28px 16px;text-align:center;color:var(--muted);font-size:15px;
+        background:var(--bg);line-height:1.55;cursor:pointer;width:100%}
+  .drop svg{margin:0 auto 10px;color:var(--ink)}
+  .drop b{display:block;color:var(--ink);font-size:17px;font-weight:600;margin-bottom:3px}
+  .work{min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+  .work .pct{font-size:64px;font-weight:700;letter-spacing:-3px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .work .pct small{font-size:32px;letter-spacing:-1px;margin-left:2px}
+  .work .pbar{width:min(240px,70%);height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:16px 0 20px}
+  .work .pbar span{display:block;height:100%;border-radius:3px;background:var(--red);transition:width .35s ease-out}
+  .work .what{font-size:18px;font-weight:600;letter-spacing:-.4px}
+  .work .hint{font-size:14px;color:var(--muted);line-height:1.55;margin-top:4px}
+  .donebox{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+  .donebox .ok{width:92px;height:92px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+               animation:pop .5s .12s var(--spring) backwards}
+  .donebox .tick{stroke-dasharray:24;animation:tick .45s .34s ease-out backwards}
+  @keyframes tick{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+  .donebox b{display:block;font-size:22px;letter-spacing:-.8px}
+  .donebox span{display:block;font-size:15px;color:var(--muted);margin-top:5px}
+
+  /* ── 주의 영상 (책임학번용) ── */
+  .warnrow{padding:16px 20px;position:relative}
+  .warnrow .top{display:flex;gap:8px;align-items:baseline}
+  .warnrow .top .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .warnrow .top .badge{color:var(--ink)}
+  .warnrow .why{margin:3px 0 0}
+  .warnrow .why span{display:block;font-size:15px;color:var(--acc);line-height:1.5}
+  .warnrow .when{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .warnrow .acts{display:flex;gap:8px;margin-top:12px}
+  .warnrow .acts button{flex:1;font-size:15px;font-weight:600;min-height:44px;border-radius:22px;background:var(--soft)}
+  .warnrow .acts .danger{color:var(--acc)}
+  .usage{font-size:14px;color:var(--muted);text-align:center;margin:26px 0 2px}
+  .copybox{width:100%;height:210px;padding:15px;border:0;border-radius:20px;background:var(--bg);outline:0;
+           font-size:15px;line-height:1.6;resize:none}
+
+  /* ── 짧은 알림 ── */
+  #toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,90px) scale(.92);
+         background:rgba(29,29,31,.94);color:#fff;padding:13px 22px;border-radius:26px;font-size:15px;font-weight:500;
+         z-index:400;opacity:0;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .25s;
+         width:max-content;max-width:88vw;text-align:center;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.err{background:#b3000e}
+
+  /* ── 기다리는 화면 ── */
+  .loading{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:var(--muted)}
+  .empty .sub2{font-size:14px;margin-top:4px}
+  /* 글자 위로 빛이 지나갑니다 */
+  .glow{white-space:nowrap;line-height:1.3;font-size:min(35px,9vw);letter-spacing:0;color:var(--ink);
+        font-family:Charter,"Bitstream Charter",ui-serif,"New York","Noto Serif",Cambria,Georgia,serif;
+        -webkit-mask:linear-gradient(100deg,rgba(0,0,0,.2) 38%,#000 50%,rgba(0,0,0,.2) 62%) 100% 0/300% 100%;
+        mask:linear-gradient(100deg,rgba(0,0,0,.2) 38%,#000 50%,rgba(0,0,0,.2) 62%) 100% 0/300% 100%;
+        animation:glow 2.1s cubic-bezier(.45,0,.4,1) infinite}
+  .glow i{font-style:normal;color:var(--red)}
+  .glow.sm{font-size:21px;width:max-content;margin:0 auto 10px}
+  @keyframes glow{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+  /* 처음 불러오는 동안에는 글자 하나만 보입니다 */
+  body.booting .topbar,body.booting .tabbar,body.booting .installbar,body.booting .demo{display:none!important}
+  body.booting .loading{min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px)}
+  #veil{position:fixed;inset:0;background:rgba(245,245,247,.72);z-index:300;
+        -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+        display:none;align-items:center;justify-content:center;padding:20px}
+  #veil.show{display:flex;animation:fade .25s ease-out}
+  #veil .box{text-align:center;font-size:16px;font-weight:500;background:#fff;border-radius:var(--radius);
+             padding:28px 34px 24px;min-width:200px;box-shadow:0 16px 50px rgba(0,0,0,.14)}
+
+  .demo{color:var(--muted);font-size:13px;padding:10px 18px 0;text-align:center;line-height:1.45}
+  /* ── 홈 화면 앱 안내 ── */
+  .installbar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:20px;font-size:14px;line-height:1.45;
+              padding:10px 8px 10px 18px;width:calc(100% - 36px);max-width:644px;margin:12px auto 0}
+  .installbar .grow{flex:1;min-width:0}
+  .installbar a,.installbar .go{color:#fff;background:var(--ink);border-radius:17px;padding:6px 14px;
+              font-weight:600;text-decoration:none;white-space:nowrap;display:inline-block;margin-left:6px}
+  .installbar .x{color:var(--muted);width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:none}
+
+  @media (prefers-reduced-motion:reduce){
+    .glow{-webkit-mask:none;mask:none}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body class="root booting">
+
+<header class="topbar">
+  <button class="iconbtn" id="backBtn" aria-label="뒤로"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+  <h1 class="brand" aria-label="Severance Orchestra"><svg class="mk" viewBox="8 6 111 281" width="16" height="40" aria-hidden="true" stroke-width="3" stroke-linejoin="round"><path fill="#ff1a1a" stroke="#ff1a1a" d="M10.2 123.2C11.1 105.8 31.1 87.8 57.8 88.6C90.0 89.6 115.6 113.1 116.5 141.6C117.2 163.5 103.2 185.4 81.9 195.2L78.3 184.7C92.8 173.6 99.7 160.7 99.8 146.0C100.0 120.6 76.9 100.9 48.4 101.3C29.9 101.6 22.6 108.0 22.1 118.2C23.3 117.6 24.5 117.4 25.9 117.4C31.6 117.4 36.8 122.6 36.8 128.3C36.9 134.5 31.4 139.9 24.8 140.2C16.6 140.5 9.7 131.7 10.2 123.2ZM19.8 177.0C27.5 191.5 44.5 198.3 60.8 198.9L69.3 198.9L66.4 190.1C48.1 194.4 28.5 191.3 19.8 177.0Z"/><path fill="#1d1d1f" stroke="#1d1d1f" d="M41.4 86.4C38.2 59.1 48.8 9.9 68.5 8.9C76.6 8.5 81.4 15.6 84.9 22.4L85.8 13.4C86.2 9.9 89.5 10.1 89.4 13.6C89.2 29.6 87.4 45.8 86.6 62.6C86.4 66.6 82.4 66.6 82.6 62.4C83.9 48.6 84.0 39.4 84.7 33.9C81.6 29.2 77.9 25.7 75.7 26.0C62.9 28.0 53.8 51.0 55.0 83.9ZM43.3 105.4L56.2 105.7C60.0 136.6 67.6 159.4 74.0 179.6C82.2 205.5 86.5 226.6 86.3 247.0C86.1 269.0 81.6 284.2 70.2 283.9C58.7 283.6 51.0 262.3 51.0 243.9C51.0 227.5 54.8 219.3 59.8 219.3C64.5 219.3 67.9 226.3 68.6 237.2L65.2 237.2C64.4 230.7 62.4 226.1 60.2 226.1C56.8 226.2 54.6 231.5 54.5 243.3C54.4 261.5 62.4 277.2 70.5 277.2C78.6 277.2 82.8 266.7 82.4 247.6C81.9 229.4 74.5 204.4 66.5 182.9C55.7 153.7 47.4 125.5 43.3 105.4Z"/></svg><span>Severance <i>O</i>rchestra</span></h1>
+  <div class="pagettl"><h1 id="ttl"></h1><p id="sub"></p></div>
+  <button class="iconbtn" id="reloadBtn" aria-label="새로고침"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4"/><path d="M19.8 3.6v4.2h-4.2"/></svg></button>
+</header>
+
+<nav class="tabbar" id="tabbar">
+  <span class="ind" aria-hidden="true"></span>
+  <button id="tabMember">단원</button>
+  <button id="tabAdmin">책임학번</button>
+</nav>
+
+<div class="demo" id="demoBar" style="display:none">
+  미리보기 모드입니다. 이 브라우저에만 저장되고 구글 시트에는 기록되지 않습니다.
+</div>
+<div class="installbar" id="installBar" style="display:none"></div>
+
+<main id="app">
+  <div class="loading"><div class="glow">Severance <i>O</i>rchestra</div><div>연습 기록을 불러오는 중</div></div>
+</main>
+
+<div id="modalRoot"></div>
+<div id="veil"><div class="box"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ═══════════════ 서버 연결 ═══════════════
+ * 같은 화면이 세 가지 방식으로 돕니다.
+ *   gas  — 구글 Apps Script 주소로 열었을 때. google.script.run 으로 부릅니다.
+ *   api  — 홈 화면 앱(app 폴더, github.io)으로 열었을 때. 구글 밖이라
+ *          google.script.run 이 없어서, 같은 함수를 웹 주소(doPost)로 부릅니다.
+ *   demo — 파일을 그냥 더블클릭해서 열었을 때 (미리보기)
+ */
+const API_URL = String(window.SEV_API_URL || '').trim();
+const MODE = (typeof google !== 'undefined' && google.script && google.script.run) ? 'gas'
+           : API_URL ? 'api' : 'demo';
+const ONLINE = MODE !== 'demo';
+
+/* 홈 화면 앱 주소. 정해지면 여기에 적어 두세요 — 구글 주소로 들어온 사람에게
+   "앱으로 쓰기" 안내가 뜹니다. 비워 두면 아무것도 안 뜹니다. */
+const APP_URL = 'https://seungwoncho.github.io/sev-practice/';
+
+function call(fn, arg){
+  if (MODE === 'gas'){
+    return new Promise(function(res, rej){
+      google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg);
+    });
+  }
+  if (MODE === 'api') return callApi(fn, arg);
+  return DEMO[fn](arg);
+}
+
+/* 홈 화면 앱에서 서버 부르기.
+ * Content-Type 을 text/plain 으로 보내는 게 중요합니다. application/json 으로 보내면
+ * 브라우저가 먼저 '보내도 되냐'는 확인 요청을 보내는데, Apps Script 는 거기에
+ * 답하지 못해서 전부 막힙니다. */
+function callApi(fn, arg){
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  /* 보관본 조각은 폰 망에서 수십 초 걸리기도 합니다. 넉넉히 기다리되 영원히는 아닙니다. */
+  const timer = ctl ? setTimeout(function(){ ctl.abort(); }, 180000) : null;
+  const stop = function(){ if (timer) clearTimeout(timer); };
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, arg: arg == null ? {} : arg }),
+    redirect: 'follow',
+    cache: 'no-store',
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      let j = null;
+      try { j = JSON.parse(t); } catch (e){
+        /* 로그인 화면 같은 HTML 이 오면 배포 설정(액세스: 모든 사용자)이 틀린 것입니다 */
+        throw new Error(r.ok ? '서버 주소가 맞지 않거나 배포 설정이 바뀌었습니다. 책임학번에게 알려 주세요.'
+                             : '서버 응답 오류 (' + r.status + ')');
+      }
+      return j;
+    });
+  }, function(e){
+    throw new Error(e && e.name === 'AbortError'
+      ? '서버가 너무 오래 응답하지 않습니다. 다시 시도해 주세요.'
+      : '인터넷 연결을 확인해 주세요.');
+  }).then(function(j){
+    stop();
+    if (!j || !j.ok) throw new Error((j && j.error) || '서버에서 처리하지 못했습니다.');
+    return j.data;
+  }, function(e){ stop(); throw e; });
+}
+
+/* 전체 데이터 받아오기.
+ * 폰에서는 화면 복귀·창 포커스·1분 자동 새로고침이 동시에 터져서
+ * 똑같은 요청이 네 개씩 날아가곤 했습니다 (한 번에 3초짜리입니다).
+ * 이미 날아가 있는 요청이 있으면 새로 보내지 않고 그 답을 같이 씁니다. */
+let _inflight = null, _inflightPin = null;
+function fetchAll(){
+  const pin = S.admin || '';
+  if (_inflight && _inflightPin === pin) return _inflight;
+  _inflightPin = pin;
+  _inflight = call('getAllData', { pin: S.admin }).then(function(d){
+    _inflight = null;
+    return d;
+  }, function(e){
+    _inflight = null;
+    throw e;
+  });
+  return _inflight;
+}
+
+/* 미리보기(로컬 파일로 열었을 때) 전용 — 실제 운영에서는 쓰이지 않습니다. */
+const DEMO_ROSTER = `1st Vn.:24 김가온,25 이나래,26 박다솜
+2nd Vn.:24 최라온,25 정마루,26 강바다
+Va.:24 조사랑,25 윤아라,26 장자람
+Vc.:24 임차미,25 한카라,26 오타래
+Db.:24 서파랑,25 신하늘
+관:24 권가람,25 황나무,26 안다온`;
+
+/* 영상을 '기한 없는 결석'에 채우겠다고 직접 골랐을 때 적는 값 (Code.gs 의 기한없음_표시와 같아야 합니다).
+   영상의 기한이 그냥 빈칸이면 '고르지 않음' — 급한 기한부터 채웁니다. */
+const NO_DUE = '기한없음';
+
+const DEMO = (function(){
+  const KEY = 'sev-orch-practice-demo';
+  /* 미리보기 전용 번호입니다. 진짜 비밀번호를 여기 적으면 안 됩니다 —
+     이 파일은 사이트에 들어오는 누구에게나 그대로 내려가서 '페이지 소스 보기'로 보입니다. */
+  const ADMIN_PIN = '0000';
+  function db(){
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+    d = d || { absences:[], videos:[] };
+    d.reviews = d.reviews || [];
+    return d;
+  }
+  function save(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+  function roster(){
+    const out = [];
+    DEMO_ROSTER.split('\n').forEach(function(line){
+      const i = line.indexOf(':');
+      const part = line.slice(0, i).trim();
+      line.slice(i+1).split(',').forEach(function(p){
+        const m = p.trim().split(' ');
+        out.push({ part: part, sid: m[0], name: m[1] });
+      });
+    });
+    return out;
+  }
+  function all(p){
+    const d = db();
+    const isAdmin = String((p && p.pin) || '').trim() === ADMIN_PIN;
+    /* 실제 서버와 똑같이, 검사 결과·지문은 비밀번호가 맞을 때만 내려갑니다 */
+    const videos = d.videos.map(function(v){
+      const base = { id:v.id, part:v.part, name:v.name, seconds:v.seconds,
+                     filename:v.filename, date:v.date, memo:v.memo, due:v.due||'', ts:v.ts };
+      if (!isAdmin) return base;
+      base.check = v.check || '';
+      base.ratio = (v.ratio == null) ? null : v.ratio;
+      base.maxQuiet = v.maxQuiet || 0;
+      base.quiet = v.quiet || '';
+      base.fileFp = v.fileFp || '';
+      base.audioFp = v.audioFp || '';
+      base.archived = !!v.fileId;
+      base.archiveGone = v.url === '삭제됨';
+      return base;
+    });
+    return Promise.resolve({
+      parts:['1st Vn.','2nd Vn.','Va.','Vc.','Db.','관'],
+      roster: roster(), absences: d.absences, videos: videos,
+      reviews: isAdmin ? d.reviews : [],
+      admin: isAdmin, ratioBase: 0.75,
+      quality: '타임랩스', timelapseMaxMin: 20
+    });
+  }
+  const uid = function(){ return String(Date.now()) + Math.random().toString(36).slice(2,7); };
+  const _fake = {};
+  let _fakeN = 0;
+  return {
+    getAllData: all,
+    checkPin: function(p){
+      return Promise.resolve(String((p && p.pin) || '').trim() === ADMIN_PIN);
+    },
+    addAbsence: function(p){
+      const d = db();
+      d.absences.push({ id:uid(), part:p.part, name:p.name, date:p.date,
+                        minutes:Math.round(p.minutes), exempt:Math.min(Math.round(p.minutes), p.exempt||0),
+                        exemptWhy:p.exempt ? p.exemptWhy||'' : '',
+                        reason:p.reason||'', due:p.due||'', ts:Date.now() });
+      save(d); return all(p);
+    },
+    setExempt: function(p){
+      const d = db();
+      d.absences.forEach(function(a){
+        if (a.id !== p.id) return;
+        a.exempt = Math.min(a.minutes, p.exempt||0);
+        a.exemptWhy = a.exempt ? p.why||'' : '';
+      });
+      save(d); return all(p);
+    },
+    addAbsences: function(p){
+      const d = db();
+      (p.items||[]).forEach(function(it){
+        const min = Math.round(Number(it.minutes)||0);
+        if (!it.name || min <= 0) return;
+        d.absences.push({ id:uid(), part:p.part, name:it.name, date:p.date,
+                          minutes:min, exempt:Math.min(min, it.exempt||0),
+                          exemptWhy:it.exempt ? p.exemptWhy||'' : '',
+                          reason:p.reason||'', due:p.due||'', ts:Date.now() });
+      });
+      save(d); return all(p);
+    },
+    deleteAbsence: function(p){
+      const d = db(); d.absences = d.absences.filter(function(a){ return a.id !== p.id; });
+      save(d); return all(p);
+    },
+    changeDue: function(p){
+      const d = db(), to = p.to || '', from = p.from || '';
+      const moved = {};
+      d.absences.forEach(function(a){
+        const due = a.due || '';
+        const hit = p.id ? a.id === p.id : (due === from && (!p.part || a.part === p.part));
+        if (!hit) return;
+        moved[a.part + '|' + a.name] = due;
+        a.due = to;
+      });
+      d.absences.forEach(function(a){
+        if (moved[a.part + '|' + a.name] === (a.due || '')) delete moved[a.part + '|' + a.name];
+      });
+      d.videos.forEach(function(v){
+        const old = moved[v.part + '|' + v.name];
+        if (old !== undefined && v.due === (old || NO_DUE)) v.due = to || NO_DUE;
+      });
+      save(d); return all(p);
+    },
+    addVideos: function(p){
+      const d = db();
+      const mine = {};
+      d.videos.forEach(function(v){
+        if (v.part === p.part && v.name === p.name && v.fileFp) mine[v.fileFp] = true;
+      });
+      for (let i = 0; i < p.items.length; i++){
+        const fp = p.items[i].fileFp || '';
+        if (fp && mine[fp]){
+          return Promise.reject(new Error('이미 올린 영상입니다 — ' + (p.items[i].filename || '같은 파일')));
+        }
+        if (fp) mine[fp] = true;
+      }
+      p.items.forEach(function(it){
+        d.videos.push({ id:uid(), part:p.part, name:p.name, seconds:Math.round(it.seconds),
+                        filename:it.filename||'', date:it.date||'', memo:it.memo||'', ts:Date.now(),
+                        check:it.check||'불가', ratio:(it.ratio == null ? null : it.ratio),
+                        maxQuiet:it.maxQuiet||0, quiet:it.quiet||'',
+                        fileFp:it.fileFp||'', audioFp:it.audioFp||'', due:it.due||'',
+                        fileId:it.fileId||'', url:it.url||'' });
+      });
+      save(d); return all(p);
+    },
+    deleteVideo: function(p){
+      const d = db(); d.videos = d.videos.filter(function(v){ return v.id !== p.id; });
+      save(d); return all(p);
+    },
+    markReviewed: function(p){
+      const d = db();
+      d.reviews.push({ videoId:p.videoId, state:p.state || '확인완료',
+                       memo:p.memo || '', ts:Date.now() });
+      save(d); return all(p);
+    },
+    /* 미리보기에서는 드라이브가 없으니 올리는 흉내만 냅니다 */
+    beginArchive: function(p){
+      _fake[++_fakeN] = { total:p.total || 0 };
+      return Promise.resolve({ uploadId:String(_fakeN), chunkBytes:1572864 });
+    },
+    putArchiveChunk: function(p){
+      const st = _fake[p.uploadId] || { total:0 };
+      const next = (p.start || 0) + Math.floor(String(p.b64 || '').length * 3 / 4);
+      if (next >= st.total){
+        delete _fake[p.uploadId];
+        return Promise.resolve({ done:true, fileId:'demo-' + uid(), url:'' });
+      }
+      return Promise.resolve({ done:false, next:next });
+    },
+    cancelArchive: function(){ return Promise.resolve({ ok:true }); },
+    getArchiveLink: function(){
+      return Promise.resolve({ url:'' });
+    },
+    getArchiveUsage: function(){
+      const d = db();
+      let n = 0;
+      d.videos.forEach(function(v){ if (v.fileId) n++; });
+      return Promise.resolve({ count:n, bytes:n * 25 * 1024 * 1024 });
+    },
+    purgeArchives: function(p){
+      const d = db();
+      let n = 0;
+      d.videos.forEach(function(v){
+        if (v.fileId){ v.fileId = ''; v.url = '삭제됨'; n++; }
+      });
+      save(d); return Promise.resolve({ count:n, bytes:n * 25 * 1024 * 1024 });
+    }
+  };
+})();
+
+/* ═══════════════ 저장소 (막혀 있어도 앱이 죽지 않게) ═══════════════
+ * 개인정보 보호 설정이나 시크릿 모드에서는 저장소 접근 자체가 오류를 냅니다.
+ * 그럴 때도 화면은 정상 동작하고, '내 이름 기억하기'만 안 되는 정도로 넘어갑니다.
+ */
+const store = {
+  get: function(area, key){
+    try { return window[area].getItem(key); } catch(e){ return null; }
+  },
+  set: function(area, key, val){
+    try { window[area].setItem(key, val); return true; } catch(e){ return false; }
+  },
+  del: function(area, key){
+    try { window[area].removeItem(key); } catch(e){}
+  }
+};
+
+/* 오래 걸리는 일 동안 "돌아가고 있다"를 분명히 보여 줍니다.
+   토스트만 띄우면 3초쯤 아무 반응이 없는 것처럼 보입니다. */
+function busyOn(msg){
+  const v = $('veil');
+  if (!v) return;
+  v.firstChild.innerHTML = loaderArt(true) + esc(msg || '처리하는 중…');
+  v.className = 'show';
+}
+function busyOff(){
+  const v = $('veil');
+  if (v) v.className = '';
+}
+
+/* ═══════════════ 상태 ═══════════════ */
+const S = {
+  data: null,
+  tab: 'member',                                  // 'member' | 'admin'
+  mview: { name:'home', part:null, person:null }, // 단원용 화면
+  aview: { name:'dash', part:null, person:null }, // 책임학번용 화면
+  admin: store.get('sessionStorage', 'sev-admin') || null,
+  me: null,
+  query: '',        // 단원용 검색어
+  aquery: '',       // 책임학번용 검색어
+  pass: '',         // 펼쳐 둔 기한 카드
+  viewKey: '',      // 지금 보이는 화면 (바뀔 때만 등장 효과)
+  lastDue: '',      // 방금 결석 입력에 쓴 기한 (다음 파트 입력할 때 그대로 채워 줍니다)
+  dashPart: null,   // 책임학번용 요약에서 고른 파트 (null = 전체)
+  sortByLeft: false,
+  busy: false,
+  dups: {},         // 영상id → 중복 사유 (책임학번용, 받은 데이터로 매번 계산)
+  reviewed: {},     // 영상id → 마지막 검토 기록
+  seq: 0            // 응답이 뒤늦게 도착해 최신 데이터를 덮어쓰는 것을 막는 번호
+};
+try { S.me = JSON.parse(store.get('localStorage', 'sev-me')) || null; } catch(e){ S.me = null; }
+function setMe(v){
+  S.me = v;
+  if (v) store.set('localStorage', 'sev-me', JSON.stringify(v));
+  else store.del('localStorage', 'sev-me');
+}
+
+/* ═══════════════ 유틸 ═══════════════ */
+const $ = function(id){ return document.getElementById(id); };
+
+/* ═══════════════ 그림 ═══════════════ */
+const ICONS = {
+  next:'<path d="M9.5 6l6 6-6 6"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M7 7l10 10M17 7L7 17"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>',
+  film:'<rect x="3.5" y="5.5" width="12" height="13" rx="3"/><path d="M15.5 10.5l5-2.8v8.6l-5-2.8"/>',
+  play:'<path d="M8 5.5l10.5 6.5L8 18.5z"/>', pen:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  warn:'<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17h.01"/>', plus:'<path d="M12 5v14M5 12h14"/>'
+};
+function icon(name, size, w){
+  return '<svg viewBox="0 0 24 24" width="' + (size||20) + '" height="' + (size||20) + '" fill="none" stroke="currentColor" stroke-width="'
+    + (w||2.2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+}
+/** 로고 — 공식 로고를 따라 그린 선이라 아무리 키워도 선명합니다. (키, S 색, O 색, 획 보강) */
+function logoMark(height, s, o, bold){
+  return '<svg class="mk" viewBox="8 6 111 281" width="' + Math.round(height*111/281) + '" height="' + height
+    + '" aria-hidden="true" stroke-width="' + (bold||0) + '" stroke-linejoin="round">'
+    + '<path fill="' + o + '" stroke="' + o + '" d="M10.2 123.2C11.1 105.8 31.1 87.8 57.8 88.6C90.0 89.6 115.6 113.1 116.5 141.6C117.2 163.5 103.2 185.4 81.9 195.2L78.3 184.7C92.8 173.6 99.7 160.7 99.8 146.0C100.0 120.6 76.9 100.9 48.4 101.3C29.9 101.6 22.6 108.0 22.1 118.2C23.3 117.6 24.5 117.4 25.9 117.4C31.6 117.4 36.8 122.6 36.8 128.3C36.9 134.5 31.4 139.9 24.8 140.2C16.6 140.5 9.7 131.7 10.2 123.2ZM19.8 177.0C27.5 191.5 44.5 198.3 60.8 198.9L69.3 198.9L66.4 190.1C48.1 194.4 28.5 191.3 19.8 177.0Z"/>'
+    + '<path fill="' + s + '" stroke="' + s + '" d="M41.4 86.4C38.2 59.1 48.8 9.9 68.5 8.9C76.6 8.5 81.4 15.6 84.9 22.4L85.8 13.4C86.2 9.9 89.5 10.1 89.4 13.6C89.2 29.6 87.4 45.8 86.6 62.6C86.4 66.6 82.4 66.6 82.6 62.4C83.9 48.6 84.0 39.4 84.7 33.9C81.6 29.2 77.9 25.7 75.7 26.0C62.9 28.0 53.8 51.0 55.0 83.9ZM43.3 105.4L56.2 105.7C60.0 136.6 67.6 159.4 74.0 179.6C82.2 205.5 86.5 226.6 86.3 247.0C86.1 269.0 81.6 284.2 70.2 283.9C58.7 283.6 51.0 262.3 51.0 243.9C51.0 227.5 54.8 219.3 59.8 219.3C64.5 219.3 67.9 226.3 68.6 237.2L65.2 237.2C64.4 230.7 62.4 226.1 60.2 226.1C56.8 226.2 54.6 231.5 54.5 243.3C54.4 261.5 62.4 277.2 70.5 277.2C78.6 277.2 82.8 266.7 82.4 247.6C81.9 229.4 74.5 204.4 66.5 182.9C55.7 153.7 47.4 125.5 43.3 105.4Z"/></svg>';
+}
+/** 기다리는 동안 — 우리 이름 위로 빛이 지나갑니다. small 은 저장 중처럼 작게 띄울 때 */
+function loaderArt(small){
+  return '<div class="glow' + (small ? ' sm' : '') + '" aria-hidden="true">Severance <i>O</i>rchestra</div>';
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+  });
+}
+/** 분(실수) → "3시간 20분" */
+function fmt(min){
+  const t = Math.round(min);
+  if (t <= 0) return '0분';
+  const h = Math.floor(t/60), m = t%60;
+  if (h && m) return h + '시간 ' + m + '분';
+  if (h) return h + '시간';
+  return m + '분';
+}
+function today(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dateOf(ts){
+  const d = new Date(ts);
+  if (isNaN(d)) return today();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function prettyDate(s){
+  if (!s) return '날짜 없음';
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? (Number(m[2]) + '월 ' + Number(m[3]) + '일') : String(s);
+}
+function partShort(p){
+  return p.replace('1st Vn.','1Vn').replace('2nd Vn.','2Vn').replace('.','');
+}
+let toastTimer;
+function toast(msg, isErr){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ''; }, 2600);
+}
+
+/* ── 한글 검색: 초성까지 지원 ── */
+const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function chosung(s){
+  let out = '';
+  for (let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i) - 0xAC00;
+    out += (c >= 0 && c < 11172) ? CHO[Math.floor(c / 588)] : s[i];
+  }
+  return out;
+}
+/** 이름·학번·파트 어느 쪽으로도 찾히고, "ㄱㅅㅇ" 같은 초성만으로도 찾힙니다. */
+function matches(r, raw){
+  const q = String(raw || '').replace(/\s+/g, '');
+  if (!q) return false;
+  if (/^[ㄱ-ㅎ]+$/.test(q)) return chosung(r.name).indexOf(q) > -1;
+  if (r.name.indexOf(q) > -1) return true;
+  if (String(r.sid).indexOf(q) === 0) return true;
+  return r.part.toLowerCase().indexOf(q.toLowerCase()) > -1;
+}
+function searchRoster(q){
+  return S.data.roster.filter(function(r){ return matches(r, q); });
+}
+
+/* ═══════════════ 집계 ═══════════════ */
+/* 결석 시간(minutes)은 기록으로 그대로 두고, 면제(exempt)한 만큼만 채울 시간에서 뺍니다.
+ *   abs = 결석한 시간, exempt = 면제한 시간, req = 영상으로 채울 시간 (abs − exempt) */
+function needOf(a){ return a.minutes - (a.exempt || 0); }
+function statsOf(part, name){
+  let abs = 0, req = 0;
+  S.data.absences.forEach(function(a){
+    if (a.part===part && a.name===name){ abs += a.minutes; req += needOf(a); }
+  });
+  const fil = S.data.videos.reduce(function(s,v){
+    return s + ((v.part===part && v.name===name) ? v.seconds/60 : 0);
+  }, 0);
+  return { abs: abs, exempt: abs - req, req: req, fil: fil, left: Math.max(0, req - fil),
+           pct: req > 0 ? Math.min(100, fil/req*100) : 100,
+           done: abs > 0 && fil >= req - 0.5, has: abs > 0 };
+}
+/* ── 기한별로 나누기 ──
+ * 결석마다 '언제까지 채워야 하는지'가 있고, 영상마다 '어느 기한에 채울 영상인지'가 있습니다.
+ *   ① 기한을 고른 영상은 그 기한부터 채웁니다.
+ *   ② 기한을 안 고른 영상과 ①에서 넘친 시간은 급한 기한부터 차례로 채웁니다.
+ * 그래서 기한별 남은 시간을 모두 더하면 언제나 전체 남은 시간과 같습니다. */
+function dueStatsOf(part, name){
+  const by = {};
+  S.data.absences.forEach(function(a){
+    if (a.part !== part || a.name !== name) return;
+    const k = a.due || '';
+    const b = by[k] = by[k] || { due:k, req:0, fil:0, exempt:0 };
+    b.req += needOf(a); b.exempt += a.exempt || 0;
+  });
+  const list = Object.keys(by).map(function(k){ return by[k]; }).sort(byDue);
+  let pool = 0;
+  S.data.videos.forEach(function(v){
+    if (v.part !== part || v.name !== name) return;
+    const b = v.due ? by[v.due === NO_DUE ? '' : v.due] : null;
+    if (b) b.fil += v.seconds/60; else pool += v.seconds/60;
+  });
+  list.forEach(function(b){ if (b.fil > b.req){ pool += b.fil - b.req; b.fil = b.req; } });
+  list.forEach(function(b){
+    const add = Math.min(pool, b.req - b.fil);
+    b.fil += add; pool -= add;
+    b.left = b.req - b.fil;
+    b.done = b.left <= 0.5;
+    b.pct = b.req > 0 ? Math.min(100, b.fil/b.req*100) : 100;
+  });
+  return list;
+}
+/** 급한 기한 먼저, '기한 없음'은 맨 뒤 */
+function byDue(a, b){
+  return (a.due || '9999').localeCompare(b.due || '9999');
+}
+/** 오늘부터 기한까지 남은 날. 기한이 없으면 null, 지났으면 음수. */
+function daysLeft(due){
+  const m = String(due || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const n = new Date();
+  return Math.round((Date.UTC(+m[1], m[2]-1, +m[3])
+                   - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+}
+function dueText(due){
+  const m = String(due || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '기한 없음';
+  const w = '일월화수목금토'[new Date(Date.UTC(+m[1], m[2]-1, +m[3])).getUTCDay()];
+  return Number(m[2]) + '월 ' + Number(m[3]) + '일(' + w + ')까지';
+}
+function ddayText(due){
+  const n = daysLeft(due);
+  return n === null ? '' : n < 0 ? (-n) + '일 지남' : n === 0 ? '오늘까지' : 'D-' + n;
+}
+function ddayBadge(due, done){
+  if (done) return '<span class="dday done">완료</span>';
+  const n = daysLeft(due);
+  return n === null ? '' : '<span class="dday' + (n < 0 ? ' over' : n <= 3 ? ' soon' : '') + '">' + ddayText(due) + '</span>';
+}
+/** 지금 쓰이고 있는 기한들 (빠른 순, '기한 없음' 제외) */
+function knownDues(){
+  const seen = {};
+  S.data.absences.forEach(function(a){ if (a.due) seen[a.due] = true; });
+  return Object.keys(seen).sort();
+}
+/** 기한마다 누가 얼마나 남았는지 — 책임학번용 */
+function dueGroups(part){
+  const by = {};
+  S.data.roster.forEach(function(r){
+    if (part && r.part !== part) return;
+    dueStatsOf(r.part, r.name).forEach(function(b){
+      const g = by[b.due] = by[b.due] || { due:b.due, req:0, fil:0, n:0, doneN:0, pend:[] };
+      g.req += b.req; g.fil += b.fil; g.n++;
+      if (b.done) g.doneN++; else g.pend.push({ r:r, left:b.left });
+    });
+  });
+  return Object.keys(by).map(function(k){
+    const g = by[k];
+    g.left = g.pend.reduce(function(s, x){ return s + x.left; }, 0);
+    g.pct = g.req > 0 ? Math.min(100, g.fil/g.req*100) : 100;
+    g.pend.sort(function(a, b){ return b.left - a.left; });
+    return g;
+  }).sort(byDue);
+}
+
+/** 파트·전체 요약 아래 한 줄 — 면제한 시간이 있을 때만 */
+function exemptNote(st){
+  return st.exempt > 0 ? '<div class="tiny muted" style="margin-top:12px">결석 누적 중 ' + fmt(st.exempt) + '은 면제했어요</div>' : '';
+}
+
+/** 화면 맨 위의 큰 숫자 한 줄 */
+function headline(st){
+  return '<div class="headline">' + (!st.has ? '<h2>결석 없음</h2><span>채울 시간이 없어요</span>'
+    : !st.req ? '<h2>모두 면제 ' + icon('check', 28, 2.6) + '</h2><span>채울 시간이 없어요</span>'
+    : st.done ? '<h2>다 채웠어요 ' + icon('check', 28, 2.6) + '</h2>'
+              : '<h2>' + fmt(st.left) + '</h2><span>더 찍으면 끝나요</span>') + '</div>';
+}
+
+/** 한 사람의 기한 카드 — 지갑처럼 겹쳐 두고, 누른 카드만 펼칩니다.
+ *  다 채운 기한은 맨 아래 회색 카드로 모읍니다. */
+const PASS_COLORS = ['#111114', '#c4000f', '#3a3a40', '#7d0a16'];
+function dueCards(part, name){
+  const list = dueStatsOf(part, name);
+  if (!list.length) return '';
+  const dated = list.some(function(b){ return b.due; });
+  const open = list.filter(function(b){ return !b.done; });
+  const done = list.filter(function(b){ return b.done; });
+  const keyOf = function(b){ return b.due || NO_DUE; };
+  const cur = open.some(function(b){ return keyOf(b) === S.pass; }) || (S.pass === 'done' && done.length > 1)
+            ? S.pass : (open[0] ? keyOf(open[0]) : '');
+  const pass = function(key, cls, color, title, right, body){
+    const on = key === cur;
+    return '<section class="pass' + cls + (on ? ' open' : '') + '"' + (color ? ' style="--pc:' + color + '"' : '') + '>'
+      + (body ? '<button class="phead" data-pass="' + esc(key) + '" aria-expanded="' + on + '">' : '<div class="phead">')
+      + '<span>' + esc(title) + '</span><span class="dd">' + right + '</span>' + (body ? '</button>' : '</div>')
+      + (body ? '<div class="pbody"><div class="pin">' + body + '</div></div>' : '') + '</section>';
+  };
+  const check = icon('check', 18, 2.6) + '완료';
+  return '<div class="passes">' + open.map(function(b, i){
+      const color = PASS_COLORS[i % PASS_COLORS.length];
+      return pass(keyOf(b), '', color, dated ? dueText(b.due) : '채워야 할 시간',
+        '<span class="pl">' + fmt(b.left) + (b.due ? ' ·' : '') + '</span>' + ddayText(b.due),
+        logoMark(104, '#fff', color === '#111114' || color === '#3a3a40' ? '#ff1a1a' : '#fff')
+        + '<div class="lbl">남은 시간</div><div class="num">' + fmt(b.left) + '</div>'
+        + '<div class="lbl">' + fmt(b.req) + ' 중 ' + fmt(b.fil) + ' 채움' + (b.exempt ? ' · ' + fmt(b.exempt) + ' 면제' : '') + '</div>'
+        + '<div class="bar"><span style="width:' + b.pct.toFixed(1) + '%"></span></div>'
+        + '<button class="btn white" data-updue="' + esc(keyOf(b)) + '">' + (dated ? '이 기한에 영상 올리기' : '연습영상 올리기') + '</button>');
+    }).join('')
+    + (done.length === 1 ? pass('done', ' gray', '', dated ? dueText(done[0].due) : '채워야 할 시간', done[0].req ? check : '면제', '')
+     : done.length ? pass('done', ' gray', '', '채운 기한 ' + done.length + '개', check, done.map(function(b){
+         return '<div class="line"><span>' + esc(dueText(b.due)) + '</span><span>' + (b.req ? fmt(b.req) : '면제') + '</span></div>'; }).join('')) : '')
+    + '</div>';
+}
+function bindDueCards(part, name){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-updue]'), function(b){
+    b.onclick = function(){ openVideoSheet(part, name, b.getAttribute('data-updue')); };
+  });
+  const heads = document.querySelectorAll('[data-pass]');
+  Array.prototype.forEach.call(heads, function(b){
+    b.onclick = function(){
+      S.pass = b.getAttribute('data-pass');
+      Array.prototype.forEach.call(heads, function(x){
+        const on = x === b;
+        x.setAttribute('aria-expanded', on);
+        x.parentNode.classList.toggle('open', on);
+      });
+    };
+  });
+}
+
+/** 기한 입력칸 — 이미 쓰고 있는 기한은 눌러서 바로 고릅니다 */
+function dueField(id, label){
+  return '<div class="field"><label>' + label + '</label>'
+    + '<input id="' + id + '" type="date" value="' + esc(S.lastDue || '') + '">'
+    + '<div class="duechips" id="' + id + 'Chips"></div></div>';
+}
+function bindDueField(id, onChange){
+  const inp = $(id), box = $(id + 'Chips');
+  const opts = knownDues().filter(function(d){ return daysLeft(d) >= 0; }).slice(0, 5).concat(['']);
+  const paint = function(){
+    box.innerHTML = opts.map(function(d){
+      return '<button type="button" data-d="' + esc(d) + '"' + (inp.value === d ? ' class="on"' : '') + '>'
+           + esc(dueText(d).replace('까지', '')) + '</button>'; }).join('');
+    Array.prototype.forEach.call(box.children, function(b){
+      b.onclick = function(){ inp.value = b.getAttribute('data-d'); inp.onchange(); };
+    });
+  };
+  inp.onchange = inp.oninput = function(){ paint(); if (onChange) onChange(); };
+  paint();
+}
+/** 이미 지난 날짜를 기한으로 잡으면 실수인지 물어봅니다 */
+function dueOk(due){
+  const n = daysLeft(due);
+  return n === null || n >= 0 || confirm(dueText(due) + ' 는 이미 지난 날짜입니다. 그대로 저장할까요?');
+}
+
+function membersOf(part){
+  return S.data.roster.filter(function(r){ return r.part === part; });
+}
+function partStats(part){
+  const ms = membersOf(part);
+  let abs=0, req=0, fil=0, doneN=0, activeN=0;
+  ms.forEach(function(m){
+    const st = statsOf(part, m.name);
+    abs += st.abs; req += st.req; fil += Math.min(st.fil, st.req);
+    if (st.has){ activeN++; if (st.done) doneN++; }
+  });
+  return { n: ms.length, abs: abs, exempt: abs - req, req: req, fil: fil, left: Math.max(0, req-fil),
+           doneN: doneN, activeN: activeN,
+           pct: req > 0 ? Math.min(100, fil/req*100) : 100 };
+}
+function totalStats(){
+  let abs=0, req=0, fil=0, doneN=0, activeN=0;
+  S.data.parts.forEach(function(p){
+    const st = partStats(p);
+    abs += st.abs; req += st.req; fil += st.fil; doneN += st.doneN; activeN += st.activeN;
+  });
+  return { abs:abs, exempt:abs-req, req:req, fil:fil, left:Math.max(0, req-fil), doneN:doneN, activeN:activeN,
+           pct: req > 0 ? Math.min(100, fil/req*100) : 100 };
+}
+/** 아직 시간을 다 못 채운 사람 (남은 시간 많은 순) */
+function pending(){
+  const out = [];
+  S.data.roster.forEach(function(r){
+    const st = statsOf(r.part, r.name);
+    if (st.has && !st.done) out.push({ r:r, st:st });
+  });
+  out.sort(function(a,b){ return b.st.left - a.st.left; });
+  return out;
+}
+
+/* ═══════════════ 렌더 ═══════════════ */
+function render(){
+  if (!S.data) return;
+  $('tabbar').className = 'tabbar' + (S.tab === 'admin' ? ' admin' : '');
+  $('tabMember').setAttribute('aria-pressed', S.tab === 'member');
+  $('tabAdmin').setAttribute('aria-pressed', S.tab === 'admin');
+  /* 첫 화면에는 로고와 전환 버튼, 안쪽 화면에는 뒤로 버튼과 제목 */
+  const v = S.tab === 'member' ? S.mview : S.aview;
+  document.body.className = v.name === 'home' || v.name === 'dash' || (S.tab === 'admin' && !S.admin) ? 'root' : '';
+  /* 다른 화면으로 넘어갈 때만 부드럽게 나타납니다 (자동 새로고침 때는 그대로) */
+  const key = [S.tab, !!S.admin, v.name, v.part, v.person].join('|');
+  if (S.viewKey !== key){
+    const app = $('app');
+    app.className = ''; void app.offsetWidth; app.className = 'enter';
+    S.viewKey = key;
+  }
+
+  if (S.tab === 'member'){
+    if (S.mview.name === 'home') renderMemberHome();
+    else if (S.mview.name === 'part') renderPart(S.mview.part, 'member');
+    else renderPerson(S.mview.part, S.mview.person);
+  } else {
+    if (!S.admin) renderLock();
+    else if (S.aview.name === 'dash') renderDash();
+    else if (S.aview.name === 'parts') renderPartPicker();
+    else if (S.aview.name === 'input') renderInput(S.aview.part);
+    else if (S.aview.name === 'part') renderPart(S.aview.part, 'admin');
+    else renderPerson(S.aview.part, S.aview.person);
+  }
+  window.scrollTo(0, 0);
+}
+
+function goPerson(part, name){
+  if (S.tab === 'member') S.mview = { name:'person', part:part, person:name };
+  else S.aview = { name:'person', part:part, person:name };
+  render();
+}
+function goPart(part){
+  if (S.tab === 'member') S.mview = { name:'part', part:part, person:null };
+  else S.aview = { name:'part', part:part, person:null };
+  render();
+}
+
+/* ═══════════════ 단원용 ═══════════════ */
+function renderMemberHome(){
+  let html = '';
+
+  /* 내 현황 */
+  if (S.me){
+    const st = statsOf(S.me.part, S.me.name);
+    html += '<div class="meline"><b>' + esc(S.me.name) + '</b>' + esc(S.me.part) + '<span class="grow"></span>'
+          +   '<button class="linkbtn" id="notMe">내가 아니에요</button></div>'
+          + headline(st) + dueCards(S.me.part, S.me.name)
+          + (st.has && !st.done ? '' : '<div class="btnrow"><button class="btn primary" id="meUpload">연습영상 올리기</button></div>')
+          + '<div class="btnrow"><button class="btn ghost" id="meDetail">내 기록 보기</button></div>';
+  } else {
+    html += '<div class="card pickme">' + logoMark(92, '#1d1d1f', '#ff1a1a', 1)
+          +   '<p>이름을 한 번 골라 두면<br>얼마나 더 찍어야 하는지 바로 보여 드려요.</p>'
+          +   '<button class="btn primary" id="pickMe">내 이름 고르기</button>'
+          + '</div>';
+  }
+
+  /* 검색 — 입력칸은 다시 그리지 않습니다 (한글 조합 깨짐 방지) */
+  html += '<div class="search">' + icon('search')
+        +   '<input id="q" placeholder="이름 검색 (초성도 돼요)" autocomplete="off" '
+        +     'autocapitalize="off" spellcheck="false">'
+        +   '<button class="clr" id="qClr" style="display:none" aria-label="지우기">' + icon('x', 18, 2.4) + '</button></div>'
+        + '<div id="results"></div>';
+
+  $('app').innerHTML = html;
+
+  if (S.me){
+    $('notMe').onclick = function(){ setMe(null); render(); };
+    if ($('meUpload')) $('meUpload').onclick = function(){ openVideoSheet(S.me.part, S.me.name); };
+    $('meDetail').onclick = function(){ goPerson(S.me.part, S.me.name); };
+    bindDueCards(S.me.part, S.me.name);
+  } else {
+    $('pickMe').onclick = openMePicker;
+  }
+
+  const q = $('q');
+  q.value = S.query;
+  q.oninput = function(){ S.query = q.value; paintResults(); };
+  $('qClr').onclick = function(){ S.query = ''; q.value = ''; q.focus(); paintResults(); };
+  paintResults();
+}
+
+/** 검색 결과 영역만 다시 그립니다. 입력칸은 건드리지 않습니다. */
+function paintResults(){
+  const box = $('results');
+  if (!box) return;
+  const clr = $('qClr');
+  const q = S.query.trim();
+  if (clr) clr.style.display = q ? 'block' : 'none';
+
+  /* 검색하지 않았으면 아무것도 보여주지 않습니다 (단원용은 최소 구성) */
+  if (!q){ box.innerHTML = ''; return; }
+
+  const hits = searchRoster(q);
+  box.innerHTML = '<div class="sec-label">검색 결과 <span class="count">' + hits.length + '</span></div>'
+    + (hits.length
+       ? '<div class="card">' + hits.map(function(r){ return personRow(r, true); }).join('') + '</div>'
+       : '<div class="card"><div class="empty">‘' + esc(q) + '’ 와 맞는 단원이 없습니다.<br>'
+         + '이름 일부나 초성(ㄱㅅㅇ), 학번(24)으로도 찾을 수 있어요.</div></div>');
+  bindRows();
+}
+
+function openMePicker(){
+  openSheet('<h2>내 이름 고르기</h2>'
+    + '<p class="sub">이 기기에만 저장됩니다. 언제든 바꿀 수 있어요.</p>'
+    + '<div class="search" style="margin:0 0 12px">' + icon('search')
+    +   '<input id="meQ" placeholder="이름 검색 (초성도 돼요)" autocomplete="off" spellcheck="false"></div>'
+    + '<div id="meList"></div>');
+  const inp = $('meQ');
+  const paint = function(){
+    const q = inp.value.trim();
+    const list = q ? searchRoster(q) : S.data.roster;
+    $('meList').innerHTML = list.length
+      ? '<div class="card">' + list.map(function(r){
+          return '<button class="row" data-me="' + esc(r.part) + '|' + esc(r.name) + '">'
+               +   '<div class="grow"><div class="name">' + esc(r.name) + '</div>'
+               +     '<div class="tiny muted">' + esc(r.part) + ' · ' + esc(r.sid) + '학번</div></div>'
+               +   '<span class="chev">' + icon('next', 18) + '</span></button>';
+        }).join('') + '</div>'
+      : '<div class="card"><div class="empty">맞는 단원이 없습니다.</div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-me]'), function(b){
+      b.onclick = function(){
+        const v = b.getAttribute('data-me').split('|');
+        setMe({ part:v[0], name:v[1] });
+        closeSheet(); render();
+        toast(v[1] + ' 님으로 저장했습니다');
+      };
+    });
+  };
+  inp.oninput = paint;
+  paint();
+  inp.focus();
+}
+
+/* ═══════════════ 공통 목록 ═══════════════ */
+function personRow(r, showPart){
+  const st = statsOf(r.part, r.name);
+  const badge = !st.has ? '<span class="badge none">결석 없음</span>'
+              : st.done ? '<span class="badge done">' + icon('check', 17, 2.6) + '완료</span>'
+                        : '<span class="badge left">' + fmt(st.left) + '</span>';
+  const warn = personHasWarn(r.part, r.name) ? '<span class="badge warn" title="주의 영상">' + icon('warn', 18) + '</span>' : '';
+  const next = dueStatsOf(r.part, r.name).filter(function(b){ return b.due && !b.done; })[0];
+  return '<button class="row" data-part="' + esc(r.part) + '" data-person="' + esc(r.name) + '">'
+       +   '<div class="grow"><div class="name">' + esc(r.name) + ' <span class="sid">'
+       +     (showPart ? esc(partShort(r.part)) + ' · ' : '') + esc(r.sid) + '학번</span></div>'
+       +     (st.has ? '<div class="tiny muted">' + (st.req ? fmt(st.req) + ' 중 ' + fmt(st.fil) + ' 채움' : '결석 ' + fmt(st.abs) + ' 모두 면제')
+                       + (next ? ' · ' + ddayBadge(next.due) : '') + '</div>' : '')
+       +   '</div>' + warn + badge + '<span class="chev">' + icon('next', 18) + '</span></button>';
+}
+
+function renderPart(part, mode){
+  const st = partStats(part);
+  $('ttl').textContent = part;
+  $('sub').textContent = st.n + '명 · 남은 시간 ' + fmt(st.left);
+
+  const ms = membersOf(part).slice();
+  if (S.sortByLeft) ms.sort(function(a,b){ return statsOf(part,b.name).left - statsOf(part,a.name).left; });
+  else ms.sort(function(a,b){
+    return String(a.sid).localeCompare(String(b.sid)) || a.name.localeCompare(b.name,'ko'); });
+
+  $('app').innerHTML = ''
+    + '<div class="summary">'
+    +   '<div class="lbl">' + esc(part) + ' 파트가 더 찍어야 할 시간</div>'
+    +   '<div class="big">' + fmt(st.left) + '</div>'
+    +   (st.req > 0
+        ? '<div class="bar ' + (st.left<=0 ? 'done' : 'hot') + '">'
+          + '<span style="width:' + st.pct.toFixed(1) + '%"></span></div>' : '')
+    +   '<div class="stats">'
+    +     '<div>결석 누적<b>' + fmt(st.abs) + '</b></div>'
+    +     '<div>채운 시간<b>' + fmt(st.fil) + '</b></div>'
+    +     '<div>완료<b>' + st.doneN + ' / ' + st.activeN + '명</b></div>'
+    +   '</div>' + exemptNote(st) + '</div>'
+    + '<div class="sec-label">파트원 <span class="count">' + ms.length + '</span>'
+    +   '<span class="grow"></span>'
+    +   '<button id="sortBtn" class="linkbtn">'
+    +     (S.sortByLeft ? '남은 시간순' : '학번순') + '</button></div>'
+    + '<div class="card">' + ms.map(function(r){ return personRow(r, false); }).join('') + '</div>'
+    + (mode === 'admin'
+       ? '<div class="btnrow"><button class="btn ghost" id="toInput">이 파트 결석 및 면제 입력</button></div>'
+       : '');
+
+  $('sortBtn').onclick = function(){ S.sortByLeft = !S.sortByLeft; render(); };
+  if ($('toInput')) $('toInput').onclick = function(){
+    S.aview = { name:'input', part:part, person:null }; render(); };
+  bindRows();
+}
+
+function renderPerson(part, name){
+  const r = S.data.roster.filter(function(x){ return x.part===part && x.name===name; })[0] || { sid:'' };
+  const st = statsOf(part, name);
+  $('ttl').textContent = name;
+  $('sub').textContent = part + ' · ' + r.sid + '학번';
+
+  const abs = S.data.absences.filter(function(a){ return a.part===part && a.name===name; })
+                .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  const vids = S.data.videos.filter(function(v){ return v.part===part && v.name===name; })
+                .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+
+  const canEdit = !!S.admin;
+
+  let html = headline(st) + dueCards(part, name)
+    + (st.has && !st.done ? '' : '<div class="btnrow"><button class="btn primary" id="addVid">연습영상 올리기</button></div>')
+    + (canEdit
+       ? '<div class="btnrow"><button class="btn ghost" id="addAbs">결석 및 면제 입력</button></div>'
+       : '')
+    + '<div class="stats card">'
+    +   '<div>결석 시간<b>' + fmt(st.abs) + '</b></div>'
+    +   (st.exempt ? '<div>면제<b>' + fmt(st.exempt) + '</b></div>' : '')
+    +   '<div>연습영상<b>' + fmt(st.fil) + '</b></div>'
+    +   (st.exempt ? '' : '<div>영상 수<b>' + vids.length + '개</b></div>')
+    + '</div>';
+
+  html += '<div class="sec-label">결석 내역 <span class="count">' + abs.length + '</span></div><div class="card">'
+    + (abs.length ? abs.map(function(a){
+        return '<div class="row"><div class="grow">'
+             + '<div class="name">' + fmt(a.minutes)
+             + (canEdit ? '<button class="duetag" data-due-abs="' + esc(a.id) + '">' + esc(dueText(a.due)) + icon('pen', 14) + '</button>'
+                : a.due ? '<span class="duetag">' + esc(dueText(a.due)) + '</span>' : '') + '</div>'
+             + '<div class="tiny muted">' + esc(prettyDate(a.date))
+             + (a.reason ? ' · ' + esc(a.reason) : '') + '</div>'
+             + (canEdit ? '<button class="duetag exempt" data-exempt="' + esc(a.id) + '">' + exemptText(a) + icon('pen', 14) + '</button>'
+                : a.exempt ? '<div class="tiny muted">' + exemptText(a) + '</div>' : '') + '</div>'
+             + (canEdit ? '<button class="del" data-del-abs="' + esc(a.id) + '" aria-label="지우기">' + icon('x', 17) + '</button>' : '')
+             + '</div>';
+      }).join('') : '<div class="empty">아직 입력된 결석이 없습니다.</div>')
+    + '</div>';
+
+  html += '<div class="sec-label">올린 연습영상 <span class="count">' + vids.length + '</span></div><div class="card">'
+    + (vids.length ? vids.map(function(v){
+        const why = warnOf(v);
+        return '<div class="row"><div class="grow">'
+             + '<div class="name">' + fmt(v.seconds/60)
+             + (v.due ? '<span class="duetag">' + esc(v.due === NO_DUE ? '기한 없음' : dueText(v.due)) + '</span>' : '')
+             + (v.due && v.due !== NO_DUE && v.ts && dateOf(v.ts) > v.due
+                ? '<span class="duetag late">기한 지나 올림</span>' : '') + '</div>'
+             + '<div class="tiny muted">' + esc(prettyDate(v.date))
+             + (v.filename ? ' · ' + esc(v.filename) : '')
+             + (v.memo ? ' · ' + esc(v.memo) : '') + '</div>'
+             + (why.length
+                ? '<div class="tiny" style="color:var(--acc)">'
+                  + esc(why.join(' · ')) + '</div>' : '')
+             + '</div>'
+             + (canEdit && v.archived
+                ? '<button class="del" data-arc="' + esc(v.id) + '" '
+                  + 'title="보관본" aria-label="보관본 열기">' + icon('play', 17) + '</button>' : '')
+             + (canEdit ? '<button class="del" data-del-vid="' + esc(v.id) + '" aria-label="지우기">' + icon('x', 17) + '</button>' : '')
+             + '</div>';
+      }).join('') : '<div class="empty">아직 올린 영상이 없습니다.<br>영상을 고르면 길이가 자동으로 계산돼요.</div>')
+    + '</div>';
+
+  $('app').innerHTML = html;
+  if ($('addVid')) $('addVid').onclick = function(){ openVideoSheet(part, name); };
+  if ($('addAbs')) $('addAbs').onclick = function(){ openAbsenceSheet(part, name); };
+  bindDueCards(part, name);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-due-abs]'), function(b){
+    b.onclick = function(){
+      const a = abs.filter(function(x){ return x.id === b.getAttribute('data-due-abs'); })[0];
+      if (a) openDueChange({ id:a.id, from:a.due },
+        name + ' · ' + prettyDate(a.date) + ' 결석 ' + fmt(a.minutes));
+    };
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-exempt]'), function(b){
+    b.onclick = function(){
+      const a = abs.filter(function(x){ return x.id === b.getAttribute('data-exempt'); })[0];
+      if (a) openExemptSheet(a);
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-del-abs]'), function(b){
+    b.onclick = function(){
+      if (!confirm('이 결석 기록을 지울까요?')) return;
+      mutate('deleteAbsence', { id:b.getAttribute('data-del-abs'), pin:S.admin }, '삭제했습니다');
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-del-vid]'), function(b){
+    b.onclick = function(){
+      if (!confirm('이 영상 기록을 지울까요? 보관본도 함께 지워집니다.')) return;
+      mutate('deleteVideo', { id:b.getAttribute('data-del-vid'), pin:S.admin }, '삭제했습니다');
+    };
+  });
+  bindWarnActions();
+}
+
+/** 주의 영상·보관본 버튼 — 책임학번 화면과 개인 화면에서 같이 씁니다 */
+function bindWarnActions(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-arc]'), function(b){
+    b.onclick = function(e){
+      e.stopPropagation();
+      openArchive(b.getAttribute('data-arc'));
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ok]'), function(b){
+    b.onclick = function(e){
+      e.stopPropagation();
+      mutate('markReviewed', { videoId:b.getAttribute('data-ok'), pin:S.admin }, '확인했습니다');
+    };
+  });
+}
+
+function bindRows(){
+  Array.prototype.forEach.call(document.querySelectorAll('.row[data-part]'), function(b){
+    b.onclick = function(){
+      const p = b.getAttribute('data-part'), n = b.getAttribute('data-person');
+      if (n) goPerson(p, n); else goPart(p);
+    };
+  });
+}
+
+/* ═══════════════ 책임학번용 ═══════════════ */
+function renderLock(){
+  $('app').innerHTML = '<div class="card lockscreen">'
+    + '<div class="ic">' + icon('lock', 28) + '</div>'
+    + '<h2>책임학번</h2>'
+    + '<p>결석·면제 입력과 기록 삭제를 하는 화면입니다.<br>'
+    +   '단원 화면과 연습영상 올리기는 비밀번호 없이 쓸 수 있어요.</p>'
+    + '<input id="lockPin" type="password" inputmode="numeric" placeholder="••••••••" '
+    +   'autocomplete="off">'
+    + '<div class="btnrow"><button class="btn primary" id="lockOk">들어가기</button></div>'
+    + '</div>';
+  const submit = function(){
+    const v = $('lockPin').value;
+    if (!v) return;
+    busyOn('확인하는 중…');
+    call('checkPin', { pin: v }).then(function(ok){
+      if (!ok){
+        busyOff();
+        toast('비밀번호가 맞지 않습니다', true); $('lockPin').value = ''; return;
+      }
+      busyOff();
+      S.admin = v;
+      store.set('sessionStorage', 'sev-admin', v);
+      S.aview = { name:'dash', part:null, person:null };
+      /* 검사 결과·지문은 비밀번호를 넣고 다시 받아야 내려옵니다 */
+      load(false);
+    }).catch(function(e){
+      busyOff();
+      toast((e && e.message) || '확인하지 못했습니다. 잠시 후 다시 해주세요.', true);
+    });
+  };
+  $('lockOk').onclick = submit;
+  $('lockPin').onkeydown = function(e){ if (e.key === 'Enter') submit(); };
+  $('lockPin').focus();
+}
+
+function renderDash(){
+  const dp = S.dashPart;
+  const t = dp ? partStats(dp) : totalStats();
+
+  let html = ''
+    + '<div class="summary">'
+    +   '<div class="lbl">' + (dp ? esc(dp) + ' 파트가' : '단원 전체가') + ' 더 찍어야 할 시간</div>'
+    +   '<div class="big">' + fmt(t.left) + '</div>'
+    +   (t.req > 0
+        ? '<div class="bar ' + (t.left<=0 ? 'done' : 'hot') + '">'
+          + '<span style="width:' + t.pct.toFixed(1) + '%"></span></div>' : '')
+    +   '<div class="stats">'
+    +     '<div>결석 누적<b>' + fmt(t.abs) + '</b></div>'
+    +     '<div>채운 시간<b>' + fmt(t.fil) + '</b></div>'
+    +     '<div>완료 인원<b>' + t.doneN + ' / ' + t.activeN + '명</b></div>'
+    +   '</div>' + exemptNote(t)
+    + '</div>';
+
+  /* 파트 전환 */
+  html += '<div class="chips">'
+        +   '<button class="chip' + (!dp ? ' on' : '') + '" data-dp="">전체</button>';
+  S.data.parts.forEach(function(p){
+    html += '<button class="chip' + (dp === p ? ' on' : '') + '" data-dp="' + esc(p) + '">'
+          + esc(p) + '</button>';
+  });
+  html += '</div>'
+        + '<div class="btnrow"><button class="btn primary" id="goInput">결석 및 면제 입력'
+        +   (dp ? ' (' + esc(dp) + ')' : '') + '</button></div>'
+        + '<div class="search">' + icon('search')
+        +   '<input id="aq" placeholder="단원 검색 (초성도 돼요)" autocomplete="off" '
+        +     'autocapitalize="off" spellcheck="false">'
+        +   '<button class="clr" id="aqClr" style="display:none" aria-label="지우기">' + icon('x', 18, 2.4) + '</button></div>'
+        + '<div id="aresults"></div>';
+
+  $('app').innerHTML = html;
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dp]'), function(b){
+    b.onclick = function(){
+      S.dashPart = b.getAttribute('data-dp') || null;
+      render();
+    };
+  });
+  $('goInput').onclick = function(){
+    S.aview = dp ? { name:'input', part:dp, person:null }
+                 : { name:'parts', part:null, person:null };
+    render();
+  };
+  const q = $('aq');
+  q.value = S.aquery;
+  q.oninput = function(){ S.aquery = q.value; paintDash(); };
+  $('aqClr').onclick = function(){ S.aquery = ''; q.value = ''; q.focus(); paintDash(); };
+  paintDash();
+}
+
+/** 책임학번용 아래쪽만 다시 그립니다. 검색창은 건드리지 않습니다. */
+function paintDash(){
+  const box = $('aresults');
+  if (!box) return;
+  const dp = S.dashPart;
+  const q = S.aquery.trim();
+  const clr = $('aqClr');
+  if (clr) clr.style.display = q ? 'block' : 'none';
+
+  /* 검색 중이면 결과만 */
+  if (q){
+    const hits = searchRoster(q).filter(function(r){ return !dp || r.part === dp; });
+    box.innerHTML = '<div class="sec-label">검색 결과 <span class="count">' + hits.length + '</span></div>'
+      + (hits.length
+         ? '<div class="card">' + hits.map(function(r){ return personRow(r, true); }).join('') + '</div>'
+         : '<div class="card"><div class="empty">‘' + esc(q) + '’ 와 맞는 단원이 없습니다.</div></div>');
+    bindRows();
+    return;
+  }
+
+  const inScope = function(x){ return !dp || x.part === dp; };
+  const pend = pending().filter(function(x){ return inScope(x.r); });
+
+  let html = '';
+
+  /* 주의 영상 — 책임학번만 보입니다. 단원 화면에는 아예 내려가지 않습니다. */
+  const warns = warnVideos(dp);
+  if (warns.length){
+    html += '<div class="sec-label">주의 영상 <span class="count">' + warns.length + '</span></div>'
+          + '<div class="card">'
+          +   warns.slice(0, 20).map(warnRow).join('')
+          + '</div>'
+          + (warns.length > 20
+             ? '<div class="sub" style="text-align:center;margin:-2px 0 12px">'
+               + '최근 20개만 보여 드립니다</div>' : '');
+  }
+
+  /* 기한별 현황 — 기한을 하나라도 정했을 때만 */
+  const all = dueGroups(dp), openG = function(g){ return g.pend.length > 0; };
+  const groups = all.filter(openG).concat(all.filter(function(g){ return !openG(g); }));   /* 끝난 기한은 아래로 */
+  if (groups.some(function(g){ return g.due; })){
+    html += '<div class="sec-label">기한별 현황 <span class="count">' + groups.length + '</span></div><div class="card">'
+      + groups.map(function(g){
+          const hot = g === groups[0];
+          return '<button class="row" data-duegroup="' + esc(g.due) + '"><div class="grow">'
+            + '<div class="name" style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(dueText(g.due)) + '</span><span>'
+            +   (g.pend.length ? fmt(g.left) + ' 남음' : '<span class="badge done">완료</span>') + '</span></div>'
+            + '<div class="bar ' + (g.pend.length ? (hot ? 'hot' : '') : 'done') + '" style="margin:9px 0 7px">'
+            +   '<span style="width:' + g.pct.toFixed(1) + '%"></span></div>'
+            + '<div class="tiny muted">' + g.n + '명 중 ' + g.doneN + '명 완료'
+            +   (g.pend.length && g.due ? ' · ' + ddayBadge(g.due) : '') + '</div>'
+            + '</div><span class="chev">' + icon('next', 18) + '</span></button>';
+        }).join('') + '</div>';
+  }
+
+  /* 아직 못 채운 단원 */
+  html += '<div class="sec-label">아직 못 채운 단원 <span class="count">' + pend.length + '</span>'
+        + '<span class="grow"></span>'
+        + (pend.length ? '<button id="copyBtn" class="linkbtn">명단 복사</button>' : '')
+        + '</div><div class="card">'
+        + (pend.length
+           ? pend.map(function(x){ return personRow(x.r, !dp); }).join('')
+           : '<div class="empty">' + (dp ? esc(dp) + ' 파트는 모두 채웠습니다.'
+                                         : '모두 채웠습니다.') + '</div>')
+        + '</div>';
+
+  /* 파트별 현황 — 전체를 보고 있을 때만 */
+  if (!dp){
+    html += '<div class="sec-label">파트별 현황</div><div class="card">';
+    S.data.parts.forEach(function(p){
+      const st = partStats(p);
+      const badge = st.abs === 0 ? '<span class="badge none">결석 없음</span>'
+                  : st.left <= 0 ? '<span class="badge done">' + icon('check', 17, 2.6) + '완료</span>'
+                                 : '<span class="badge left">' + fmt(st.left) + '</span>';
+      html += '<button class="row" data-part="' + esc(p) + '">'
+            +   '<div class="avatar' + (st.left<=0 && st.abs>0 ? ' done' : '') + '">'
+            +     esc(partShort(p)) + '</div>'
+            +   '<div class="grow"><div class="name">' + esc(p) + '</div>'
+            +     '<div class="tiny muted">' + st.n + '명'
+            +       (st.activeN ? ' · 완료 ' + st.doneN + '/' + st.activeN : '') + '</div>'
+            +   '</div>' + badge + '<span class="chev">' + icon('next', 18) + '</span></button>';
+    });
+    html += '</div>';
+  }
+
+  /* 최근 기록 — 잘못 들어간 것 잡아내기 */
+  const feed = [];
+  S.data.absences.forEach(function(a){
+    if (inScope(a)) feed.push({ ts:a.ts||0, kind:'결석', part:a.part, name:a.name,
+                                amount:fmt(a.minutes) + (a.exempt ? ' (' + fmt(a.exempt) + ' 면제)' : '') }); });
+  S.data.videos.forEach(function(v){
+    if (inScope(v)) feed.push({ ts:v.ts||0, kind:'영상', part:v.part, name:v.name,
+                                amount:fmt(v.seconds/60), warn:warnOf(v).length > 0 }); });
+  feed.sort(function(a,b){ return b.ts - a.ts; });
+  const recent = feed.slice(0, 8);
+
+  html += '<div class="sec-label">최근 기록</div><div class="card">'
+    + (recent.length ? recent.map(function(f){
+        return '<button class="row" data-part="' + esc(f.part) + '" data-person="' + esc(f.name) + '">'
+             + '<div class="avatar">' + icon(f.kind === '영상' ? 'film' : 'pen', 20, 2) + '</div>'
+             + '<div class="grow"><div class="name">'
+             + esc(f.name) + (!dp ? ' <span class="sid">' + esc(partShort(f.part)) + '</span>' : '') + '</div>'
+             + '<div class="tiny muted">' + f.kind + ' ' + f.amount
+             + (f.ts ? ' · ' + prettyDate(dateOf(f.ts)) : '') + '</div></div>'
+             + (f.warn ? '<span class="badge warn">' + icon('warn', 18) + '</span>' : '')
+             + '<span class="chev">' + icon('next', 18) + '</span></button>';
+      }).join('') : '<div class="empty">아직 기록이 없습니다.</div>')
+    + '</div>'
+    + '<div class="usage" id="usageLine">보관 용량 확인 중…</div>'
+    + '<div class="btnrow"><button class="btn ghost" id="purgeBtn">보관본 정리</button></div>'
+    + '<div class="btnrow"><button class="btn ghost" id="lockOut">잠그기</button></div>';
+
+  box.innerHTML = html;
+
+  bindWarnActions();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-del-vid]'), function(b){
+    b.onclick = function(e){
+      e.stopPropagation();
+      if (!confirm('이 영상 기록을 지울까요? 보관본도 함께 지워집니다.')) return;
+      mutate('deleteVideo', { id:b.getAttribute('data-del-vid'), pin:S.admin }, '삭제했습니다');
+    };
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-duegroup]'), function(b){
+    b.onclick = function(){ openDueGroup(b.getAttribute('data-duegroup'), dp); };
+  });
+
+  $('purgeBtn').onclick = openPurgeSheet;
+  showUsage();
+
+  if ($('copyBtn')) $('copyBtn').onclick = function(){ openCopySheet(dueGroups(dp), dp); };
+  $('lockOut').onclick = function(){
+    S.admin = null;
+    store.del('sessionStorage', 'sev-admin');
+    S.aview = { name:'dash', part:null, person:null };
+    S.aquery = ''; S.dashPart = null;
+    load(false); toast('잠갔습니다');
+  };
+  bindRows();
+}
+
+/** 보관 용량 — 1분마다 자동 새로고침될 때 서버를 매번 두드리지 않게 5분간 기억합니다 */
+let _usage = null, _usageAt = 0;
+function showUsage(){
+  const paint = function(u){
+    const el = $('usageLine');
+    if (!el) return;
+    el.textContent = (u && u.count)
+      ? '보관본 ' + u.count + '개 · ' + sizeText(u.bytes)
+      : '보관본 없음';
+  };
+  if (_usage && Date.now() - _usageAt < 300000){ paint(_usage); return; }
+  call('getArchiveUsage', { pin: S.admin }).then(function(u){
+    _usage = u; _usageAt = Date.now();
+    paint(u);
+  }).catch(function(){
+    const el = $('usageLine');
+    if (el) el.textContent = '';
+  });
+}
+
+/** 주의 영상 한 줄 */
+function warnRow(x){
+  const v = x.v;
+  const segs = String(v.quiet || '').split(',')
+    .filter(function(t){ return t.indexOf('-') > 0; })
+    .slice(0, 3)
+    .map(function(t){
+      const ab = t.split('-');
+      return clock(Number(ab[0])) + '~' + clock(Number(ab[1]));
+    });
+
+  return '<div class="warnrow">'
+    +   '<div class="top"><div class="name">'
+    +     esc(v.name) + ' <span class="sid">' + esc(partShort(v.part)) + '</span>'
+    +   '</div><span class="badge warn">' + fmt(v.seconds / 60) + '</span></div>'
+    +   '<div class="why">'
+    +     x.why.map(function(w){ return '<span>' + esc(w) + '</span>'; }).join('')
+    +   '</div>'
+    +   '<div class="when">' + esc(prettyDate(v.date))
+    +     (v.filename ? ' · ' + esc(v.filename) : '')
+    +     (segs.length ? '<br>소리 거의 없음 — ' + esc(segs.join(', ')) : '')
+    +   '</div>'
+    +   '<div class="acts">'
+    +     (v.archived ? '<button data-arc="' + esc(v.id) + '">보관본 열기</button>' : '')
+    +     '<button data-ok="' + esc(v.id) + '">확인 완료</button>'
+    +     '<button class="danger" data-del-vid="' + esc(v.id) + '">삭제</button>'
+    +   '</div>'
+    + '</div>';
+}
+
+/** 오래된 보관본 정리 — 기록(연습 시간)은 그대로 두고 파일만 지웁니다 */
+function openPurgeSheet(){
+  openSheet('<h2>보관본 정리</h2>'
+    + '<p class="sub">연습 시간 기록은 그대로 두고, 오래된 <b>보관본 파일만</b> 지웁니다.<br>'
+    +   '드라이브 용량을 되돌리는 용도예요. 되돌릴 수 없습니다.</p>'
+    + '<div class="btnrow"><button class="btn ghost" id="pg6">6개월 지난 것 지우기</button></div>'
+    + '<div class="btnrow"><button class="btn ghost" id="pg3">3개월 지난 것 지우기</button></div>'
+    + '<div class="btnrow"><button class="btn ghost" id="pgC">취소</button></div>');
+
+  const go = function(days){
+    const d = new Date(Date.now() - days * 86400000);
+    const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+              + '-' + String(d.getDate()).padStart(2, '0');
+    if (!confirm(iso + ' 전에 올라온 보관본을 지웁니다. 계속할까요?')) return;
+    if (S.busy) return;
+    S.busy = true;
+    toast('정리하는 중…');
+    call('purgeArchives', { pin: S.admin, before: iso }).then(function(r){
+      S.busy = false;
+      closeSheet();
+      _usage = null;
+      toast((r && r.count ? r.count : 0) + '개 정리했습니다');
+      load(false);
+    }).catch(function(e){
+      S.busy = false;
+      toast((e && e.message) || '정리하지 못했습니다', true);
+    });
+  };
+  $('pg6').onclick = function(){ go(180); };
+  $('pg3').onclick = function(){ go(90); };
+  $('pgC').onclick = closeSheet;
+}
+
+/** 기한 하나를 눌렀을 때 — 못 채운 사람, 명단 복사, 기한 바꾸기 */
+function openDueGroup(due, part){
+  const g = dueGroups(part).filter(function(x){ return x.due === due; })[0];
+  if (!g) return;
+  openSheet('<h2>' + esc(dueText(due)) + ' ' + ddayBadge(due, !g.pend.length) + '</h2>'
+    + '<p class="sub">' + (part ? esc(part) + ' · ' : '') + '완료 ' + g.doneN + '/' + g.n + '명</p>'
+    + '<div class="card">' + (g.pend.length ? g.pend.map(function(x){
+        return '<button class="row" data-gp="' + esc(x.r.part) + '|' + esc(x.r.name) + '"><div class="grow"><div class="name">'
+          + esc(x.r.name) + ' <span class="sid">' + esc(partShort(x.r.part)) + '</span></div></div>'
+          + '<span class="badge left">' + fmt(x.left) + '</span><span class="chev">' + icon('next', 18) + '</span></button>';
+      }).join('') : '<div class="empty">모두 채웠습니다.</div>') + '</div>'
+    + (g.pend.length ? '<div class="btnrow"><button class="btn primary" id="gCopy">이 기한 명단 복사</button></div>' : '')
+    + '<div class="btnrow"><button class="btn ghost" id="gMove">기한 바꾸기</button></div>');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gp]'), function(b){
+    b.onclick = function(){
+      const v = b.getAttribute('data-gp').split('|');
+      closeSheet(); goPerson(v[0], v[1]);
+    };
+  });
+  if ($('gCopy')) $('gCopy').onclick = function(){ openCopySheet([g], part); };
+  $('gMove').onclick = function(){
+    openDueChange({ from:due, part:part || '' }, (part || '전체 파트') + ' ' + g.n + '명의 ' + dueText(due) + ' 결석 전부');
+  };
+}
+
+/** 기한 바꾸기 — 결석 한 건(id) 또는 같은 기한 전부(from) */
+function openDueChange(target, what){
+  openSheet('<h2>기한 바꾸기</h2><p class="sub">' + esc(what) + '</p>'
+    + dueField('cDue', '새 기한')
+    + '<button class="btn primary" id="cOk">바꾸기</button>');
+  $('cDue').value = target.from || '';
+  bindDueField('cDue');
+  $('cOk').onclick = function(){
+    const to = $('cDue').value;
+    if (to === (target.from || '')) return closeSheet();
+    if (!dueOk(to)) return;
+    mutate('changeDue', { id:target.id || '', from:target.from || '', part:target.part || '', to:to, pin:S.admin },
+           to ? dueText(to) + '로 바꿨습니다' : '기한을 없앴습니다');
+  };
+}
+
+/** 결석 한 건의 면제 상태를 한 줄로 (HTML) */
+function exemptText(a){
+  return !a.exempt ? '면제 없음' : fmt(a.exempt) + ' 면제' + (a.exemptWhy ? ' (' + esc(a.exemptWhy) + ')' : '') + ' · '
+    + (needOf(a) > 0 ? fmt(needOf(a)) + '만 채우면 돼요' : '채울 시간 없음');
+}
+/** 시간·분 입력칸 한 쌍 (id + 'H', id + 'M') */
+function durInputs(id, label){
+  return '<div class="dur"><input id="' + id + 'H" type="number" min="0" max="24" placeholder="0" inputmode="numeric" aria-label="' + label + ' 시간"><span>시간</span>'
+    + '<input id="' + id + 'M" type="number" min="0" max="59" placeholder="0" inputmode="numeric" aria-label="' + label + ' 분"><span>분</span></div>';
+}
+function readDur(id){
+  return Math.max(0, Math.round((Number($(id + 'H').value)||0)*60 + (Number($(id + 'M').value)||0)));
+}
+
+/** 면제 사유 입력칸 — 면제 시간 바로 아래에 붙습니다 (id + 'Why') */
+function whyInput(id){
+  return '<input id="' + id + 'Why" placeholder="면제 사유 예) 공결, 병원" aria-label="면제 사유" style="margin-top:8px">';
+}
+/** 사유만 적고 시간을 비워 두면 사유가 저장되지 않으니 알려 줍니다 */
+function whyOk(id){
+  if (readDur(id) > 0 || !$(id + 'Why').value.trim()) return true;
+  toast('면제할 시간도 적어 주세요', true);
+  return false;
+}
+
+/** 면제 시간 바꾸기 — 결석 기록은 그대로 두고 채울 시간만 줄입니다 */
+function openExemptSheet(a){
+  openSheet('<h2>면제</h2><p class="sub">' + esc(a.name) + ' · ' + esc(prettyDate(a.date)) + ' 결석 ' + fmt(a.minutes) + '</p>'
+    + '<div class="field"><label>영상을 안 찍어도 되는 시간</label>' + durInputs('x', '면제')
+    +   '<div class="duechips"><button type="button" id="xAll">전부 면제</button><button type="button" id="xNone">면제 없음</button></div></div>'
+    + '<div class="field"><label>면제 사유 <span class="muted">(선택)</span></label>' + whyInput('x').replace(' style="margin-top:8px"', '') + '</div>'
+    + '<div class="notice" id="xInfo" style="margin:0 2px 18px"></div>'
+    + '<button class="btn primary" id="xOk">저장</button>');
+  const set = function(min){
+    $('xH').value = Math.floor(min/60) || ''; $('xM').value = min%60 || '';
+    paint();
+  };
+  const paint = function(){
+    const ex = readDur('x');
+    $('xInfo').innerHTML = ex > a.minutes ? '<span class="failmsg">결석한 ' + fmt(a.minutes) + '보다 길어요</span>'
+      : '채울 시간 <b>' + fmt(a.minutes - ex) + '</b> · 결석 ' + fmt(a.minutes) + ' 기록은 그대로 남아요';
+    $('xOk').disabled = ex > a.minutes;
+  };
+  $('xH').oninput = $('xM').oninput = paint;
+  $('xAll').onclick = function(){ set(a.minutes); };
+  $('xNone').onclick = function(){ $('xWhy').value = ''; set(0); };
+  $('xWhy').value = a.exemptWhy || '';
+  set(a.exempt || 0);
+  $('xOk').onclick = function(){
+    const ex = readDur('x'), why = $('xWhy').value.trim();
+    if (!whyOk('x')) return;
+    if (ex === (a.exempt || 0) && why === (a.exemptWhy || '')) return closeSheet();
+    mutate('setExempt', { id:a.id, exempt:ex, why:why, pin:S.admin }, ex ? fmt(ex) + ' 면제했습니다' : '면제를 없앴습니다');
+  };
+}
+
+/** 단톡방에 붙여넣을 미제출자 명단 — 기한마다 나눠서 적습니다 */
+function openCopySheet(groups, onlyPart){
+  const left = groups.filter(function(g){ return g.pend.length; });
+  const dated = left.some(function(g){ return g.due; });
+  let text = '[연습영상 미제출 현황' + (onlyPart ? ' · ' + onlyPart : '') + '] '
+           + prettyDate(today()) + '\n';
+  left.forEach(function(g){
+    const n = daysLeft(g.due);
+    if (dated) text += '\n■ ' + dueText(g.due)
+      + (n === null ? '' : n < 0 ? ' — ' + (-n) + '일 지남' : n === 0 ? ' — 오늘!' : ' — D-' + n);
+    S.data.parts.forEach(function(p){
+      const ps = g.pend.filter(function(x){ return x.r.part === p; });
+      if (ps.length) text += '\n· ' + p + ' — ' + ps.map(function(x){
+        return x.r.name + ' ' + fmt(x.left); }).join(', ');
+    });
+    if (dated) text += '\n';
+  });
+  text = text.replace(/\n+$/, '') + '\n\n남은 시간만큼 연습영상 찍어서 올려주세요!';
+
+  openSheet('<h2>미제출 명단 복사</h2>'
+    + '<p class="sub">단톡방에 그대로 붙여넣으시면 됩니다.</p>'
+    + '<textarea class="copybox" id="copyText" readonly></textarea>'
+    + '<div class="btnrow"><button class="btn primary" id="doCopy">복사하기</button></div>'
+    + '<div class="btnrow"><button class="btn ghost" id="copyClose">닫기</button></div>');
+  $('copyText').value = text;
+  $('doCopy').onclick = function(){
+    const ta = $('copyText');
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){}
+    if (ok) toast('복사했습니다');
+    else toast('글상자를 길게 눌러 직접 복사해 주세요', true);
+  };
+  $('copyClose').onclick = closeSheet;
+}
+
+function renderPartPicker(){
+  $('ttl').textContent = '결석 및 면제 입력';
+  $('sub').textContent = '파트를 고르세요';
+  let html = '<div class="note">파트를 고르면 그 파트 전원이 한 화면에 나옵니다. '
+           + '<b>결석한 사람 칸에만</b> 시간을 채우고 저장하세요.</div>'
+           + '<div class="sec-label">파트</div><div class="card">';
+  S.data.parts.forEach(function(p){
+    html += '<button class="row" data-inpart="' + esc(p) + '">'
+          +   '<div class="avatar">' + esc(partShort(p)) + '</div>'
+          +   '<div class="grow"><div class="name">' + esc(p) + '</div>'
+          +     '<div class="tiny muted">' + membersOf(p).length + '명</div></div>'
+          +   '<span class="chev">' + icon('next', 18) + '</span></button>';
+  });
+  $('app').innerHTML = html + '</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-inpart]'), function(b){
+    b.onclick = function(){
+      S.aview = { name:'input', part:b.getAttribute('data-inpart'), person:null };
+      render();
+    };
+  });
+}
+
+function renderInput(part){
+  const ms = membersOf(part).slice().sort(function(a,b){
+    return String(a.sid).localeCompare(String(b.sid)) || a.name.localeCompare(b.name,'ko'); });
+  $('ttl').textContent = part + ' 결석 및 면제 입력';
+  $('sub').textContent = ms.length + '명 · 빈칸은 저장되지 않아요';
+
+  let html = ''
+    + '<div class="card formcard">'
+    +   '<div class="field"><label>결석한 날</label>'
+    +     '<input id="iDate" type="date" value="' + today() + '"></div>'
+    +   '<div class="field"><label>결석 사유 <span class="muted">(선택 · 전체 공통)</span></label>'
+    +     '<input id="iWhy" placeholder="예) 정기연습 결석"></div>'
+    +   dueField('iDue', '언제까지 채워야 하나요?')
+    +   '<div class="field"><label>면제할 시간 <span class="muted">(선택 · 한 사람당)</span></label>' + durInputs('iX', '면제') + whyInput('iX')
+    +     '<div class="tiny muted" style="margin:8px 2px 0">결석 기록은 그대로 남고 채울 시간만 줄어요. 사람마다 다르면 저장한 뒤 이름을 눌러 따로 바꾸세요.</div></div>'
+    +   '<div class="field" style="margin-bottom:0">'
+    +     '<label>파트 전체가 결석했다면</label>'
+    +     '<div class="fillall">'
+    +       '<input id="fH" type="number" min="0" max="24" placeholder="0" inputmode="numeric" aria-label="전체 시간"><span>시간</span>'
+    +       '<input id="fM" type="number" min="0" max="59" placeholder="0" inputmode="numeric" aria-label="전체 분"><span>분</span>'
+    +       '<i class="br"></i><button id="fillAll">모두 채우기</button>'
+    +       '<button id="clearAll">비우기</button>'
+    +     '</div></div>'
+    + '</div>'
+    + '<div class="sec-label">파트원 <span class="count">' + ms.length + '</span></div>'
+    + '<div class="card">';
+  ms.forEach(function(m){
+    const st = statsOf(part, m.name);
+    html += '<div class="inputrow" data-row="' + esc(m.name) + '">'
+          +   '<div class="who"><div class="name">' + esc(m.name)
+          +     ' <span class="sid">' + esc(m.sid) + '</span></div>'
+          +     '<div class="tiny muted rowinfo">' + (st.has ? '누적 ' + fmt(st.abs) : '결석 없음') + '</div></div>'
+          +   '<div class="mini">'
+          +     '<input class="iH" data-name="' + esc(m.name) + '" type="number" min="0" max="24" '
+          +       'placeholder="0" inputmode="numeric" aria-label="' + esc(m.name) + ' 시간"><span>시간</span>'
+          +     '<input class="iM" data-name="' + esc(m.name) + '" type="number" min="0" max="59" '
+          +       'placeholder="0" inputmode="numeric" aria-label="' + esc(m.name) + ' 분"><span>분</span>'
+          +   '</div></div>';
+  });
+  html += '</div>'
+        + '<div class="savebar"><div class="tally" id="tally"></div>'
+        +   '<button class="btn primary" id="saveBtn">저장</button></div>'
+        + '<div class="btnrow"><button class="btn ghost" id="otherPart">다른 파트 고르기</button></div>';
+
+  $('app').innerHTML = html;
+
+  const readDraft = function(){
+    const out = [], ex = readDur('iX');
+    ms.forEach(function(m){
+      const h = Number(document.querySelector('.iH[data-name="' + m.name + '"]').value) || 0;
+      const mm = Number(document.querySelector('.iM[data-name="' + m.name + '"]').value) || 0;
+      if (h*60 + mm > 0) out.push({ name:m.name, minutes:h*60 + mm, exempt:Math.min(ex, h*60 + mm) });
+    });
+    return out;
+  };
+  const refresh = function(){
+    const list = readDraft();
+    const tot = list.reduce(function(s,x){ return s + x.minutes; }, 0);
+    const exTot = list.reduce(function(s,x){ return s + x.exempt; }, 0);
+    $('tally').innerHTML = list.length
+      ? '<b>' + list.length + '명</b> · 합계 <b>' + fmt(tot) + '</b>' + (exTot ? ' 중 ' + fmt(exTot) + ' 면제' : '') + ' · ' + esc(dueText($('iDue').value))
+      : '결석한 파트원의 시간만 채우면 됩니다';
+    $('saveBtn').disabled = !list.length;
+    ms.forEach(function(m){
+      const row = document.querySelector('.inputrow[data-row="' + m.name + '"]');
+      const x = list.filter(function(v){ return v.name === m.name; })[0];
+      row.className = 'inputrow' + (x ? ' filled' : '');
+      const st = statsOf(part, m.name);
+      row.querySelector('.rowinfo').textContent = x && x.exempt
+        ? (x.minutes > x.exempt ? fmt(x.minutes - x.exempt) + '만 채우기' : '전부 면제')
+        : st.has ? '누적 ' + fmt(st.abs) : '결석 없음';
+    });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.iH,.iM,#iXH,#iXM'), function(el){ el.oninput = refresh; });
+  bindDueField('iDue', refresh);
+  refresh();
+
+  /* 파트 전체가 같은 시간 결석했을 때 한 번에 채우기 */
+  $('fillAll').onclick = function(){
+    const h = Number($('fH').value) || 0, mm = Number($('fM').value) || 0;
+    if (h*60 + mm <= 0) return toast('채울 시간을 먼저 입력해 주세요', true);
+    ms.forEach(function(m){
+      document.querySelector('.iH[data-name="' + m.name + '"]').value = h || '';
+      document.querySelector('.iM[data-name="' + m.name + '"]').value = mm || '';
+    });
+    refresh();
+    toast(ms.length + '명에게 ' + fmt(h*60 + mm) + ' 채웠습니다');
+  };
+  $('clearAll').onclick = function(){
+    ms.forEach(function(m){
+      document.querySelector('.iH[data-name="' + m.name + '"]').value = '';
+      document.querySelector('.iM[data-name="' + m.name + '"]').value = '';
+    });
+    $('fH').value = ''; $('fM').value = '';
+    refresh();
+  };
+
+  $('otherPart').onclick = function(){ S.aview = { name:'parts', part:null, person:null }; render(); };
+  $('saveBtn').onclick = function(){
+    const list = readDraft();
+    if (!list.length) return toast('입력된 결석 시간이 없습니다', true);
+    if (!whyOk('iX')) return;
+    const date = $('iDate').value;
+    const due = $('iDue').value;
+    if (!dueOk(due)) return;
+
+    /* 같은 날짜로 이미 들어간 기록이 있으면 실수인지 물어봅니다 */
+    const dup = list.filter(function(x){
+      return S.data.absences.some(function(a){
+        return a.part === part && a.name === x.name && a.date === date; });
+    }).map(function(x){ return x.name; });
+    if (dup.length){
+      const who = dup.slice(0, 5).join(', ') + (dup.length > 5 ? ' 외 ' + (dup.length-5) + '명' : '');
+      if (!confirm(who + ' 은(는) ' + prettyDate(date) + ' 결석이 이미 등록돼 있습니다.\n'
+                   + '그대로 저장하면 시간이 더해집니다. 계속할까요?')) return;
+    }
+
+    const tot = list.reduce(function(s,x){ return s + x.minutes; }, 0);
+    S.lastDue = due;
+    mutate('addAbsences', { part:part, pin:S.admin, date:date, due:due,
+                            reason:$('iWhy').value.trim(),
+                            exemptWhy:$('iXWhy').value.trim(), items:list },
+           list.length + '명 · ' + fmt(tot) + ' 저장 완료');
+  };
+}
+
+/* ═══════════════ 서버 반영 ═══════════════ */
+/**
+ * 여러 명이 동시에 쓰면 응답이 보낸 순서와 다르게 돌아올 수 있습니다.
+ * 늦게 도착한 오래된 응답이 최신 화면을 덮어쓰지 않도록 번호로 걸러냅니다.
+ */
+function applyData(data, mySeq){
+  if (mySeq < S.seq) return false;   // 이미 더 최신 응답을 반영했음
+  S.seq = mySeq;
+  S.data = data;
+  buildWarnIndex();
+  return true;
+}
+
+/* ═══════════════ 주의 표시 (책임학번만) ═══════════════
+ * 중복은 시트에 저장하지 않고 받은 데이터로 매번 계산합니다.
+ * 그래서 나중에 올라온 영상 때문에 먼저 올라온 영상에도 표시가 생기고,
+ * 기존 줄을 고쳐 쓰지 않아도 됩니다.
+ */
+
+/** 이 기능이 생기기 전 기록 — 검사·보관 정보가 아예 없습니다. 주의가 아닙니다. */
+function isLegacyVideo(v){
+  return !v.check && !v.fileFp;
+}
+
+function buildWarnIndex(){
+  S.dups = {};
+  S.reviewed = {};
+  if (!S.data || !S.data.admin) return;
+
+  (S.data.reviews || []).forEach(function(r){
+    const cur = S.reviewed[r.videoId];
+    if (!cur || r.ts > cur.ts) S.reviewed[r.videoId] = r;
+  });
+
+  const vs = (S.data.videos || []).filter(function(v){ return !isLegacyVideo(v); });
+  const add = function(id, msg){
+    const a = S.dups[id] = (S.dups[id] || []);
+    if (a.indexOf(msg) < 0) a.push(msg);
+  };
+  const who = function(v, other){
+    return (other.part === v.part && other.name === v.name)
+      ? '본인 다른 기록' : other.part + ' ' + other.name;
+  };
+
+  /* 바이트까지 같은 파일 */
+  const byFile = {};
+  vs.forEach(function(v){
+    if (!v.fileFp) return;
+    (byFile[v.fileFp] = byFile[v.fileFp] || []).push(v);
+  });
+  Object.keys(byFile).forEach(function(fp){
+    const g = byFile[fp];
+    if (g.length < 2) return;
+    g.forEach(function(v){
+      g.forEach(function(o){
+        if (o.id !== v.id) add(v.id, '중복: ' + who(v, o) + '과 같은 파일');
+      });
+    });
+  });
+
+  /* 소리가 거의 같은 영상 — 다시 내보내 파일이 달라진 것까지 잡습니다 */
+  for (let i = 0; i < vs.length; i++){
+    for (let j = i + 1; j < vs.length; j++){
+      const a = vs[i], b = vs[j];
+      if (!a.audioFp || !b.audioFp) continue;
+      if (a.fileFp && a.fileFp === b.fileFp) continue;   /* 위에서 이미 잡음 */
+      if (Math.abs(a.seconds - b.seconds) > Math.max(1, a.seconds * 0.01)) continue;
+      if (fpDistance(a.audioFp, b.audioFp) > 25) continue;
+      add(a.id, '중복 의심: ' + who(a, b) + '과 소리가 거의 같음');
+      add(b.id, '중복 의심: ' + who(b, a) + '과 소리가 거의 같음');
+    }
+  }
+}
+
+/** 영상 한 건의 주의 사유 목록 (책임학번이 아니면 늘 빈 목록) */
+function warnOf(v){
+  if (!S.data || !S.data.admin || isLegacyVideo(v)) return [];
+  const done = S.reviewed[v.id];
+  if (done && done.state === '확인완료') return [];
+
+  const out = [];
+  const base = Number(S.data.ratioBase || 0.75);
+  if (!v.check || v.check === '불가') out.push('소리 검사 못 함');
+  else {
+    const sampled = v.check.indexOf('샘플') === 0;
+    if (v.ratio != null && v.ratio < base){
+      out.push('소리 적음 ' + Math.round(v.ratio * 100) + '%'
+               + (sampled ? ' (표본)' : ''));
+    }
+    /* 에어컨·냉장고처럼 한 음만 계속되는 소리 — 연주비율은 높게 나옵니다 */
+    if (v.check.indexOf('한음') >= 0){
+      out.push('같은 음만 계속됨 — 기계 소리일 수 있어요');
+    }
+  }
+  if (!v.archived && !v.archiveGone) out.push('보관 실패');
+  (S.dups[v.id] || []).forEach(function(m){ out.push(m); });
+  return out;
+}
+
+function warnVideos(part){
+  if (!S.data || !S.data.admin) return [];
+  const out = [];
+  (S.data.videos || []).forEach(function(v){
+    if (part && v.part !== part) return;
+    const why = warnOf(v);
+    if (why.length) out.push({ v: v, why: why });
+  });
+  out.sort(function(a, b){ return (b.v.ts || 0) - (a.v.ts || 0); });
+  return out;
+}
+
+function personHasWarn(part, name){
+  if (!S.data || !S.data.admin) return false;
+  return (S.data.videos || []).some(function(v){
+    return v.part === part && v.name === name && warnOf(v).length > 0;
+  });
+}
+
+/** 보관본 링크는 비밀번호를 넣어야 서버가 내려 줍니다 */
+function openArchive(id){
+  call('getArchiveLink', { id: id, pin: S.admin }).then(function(r){
+    const url = r && r.url;
+    if (!url || url === '삭제됨'){ toast('보관본이 없습니다', true); return; }
+    window.open(url, '_blank');
+  }).catch(function(e){
+    toast((e && e.message) || '보관본을 열지 못했습니다', true);
+  });
+}
+
+function mutate(fn, arg, okMsg, after){
+  if (S.busy) return;
+  S.busy = true;
+  const mySeq = ++S.seq;
+  busyOn('저장하는 중…');
+  call(fn, arg).then(function(data){
+    S.busy = false; busyOff();
+    applyData(data, mySeq);
+    saveSnapshot(data);
+    closeSheet(); render();
+    if (after) after(); else toast(okMsg || '저장했습니다');
+  }).catch(function(e){
+    S.busy = false; busyOff();
+    toast((e && e.message) ? e.message : '저장에 실패했습니다. 잠시 후 다시 시도해 주세요.', true);
+  });
+}
+
+/** 지금 화면을 조용히 새로고침해도 되는 상황인지 (입력 중이면 안 됨) */
+function safeToRefresh(){
+  if (S.busy) return false;
+  if ($('modalRoot').innerHTML) return false;              // 모달 열려 있음
+  if (S.tab === 'admin' && S.aview.name === 'input') return false;  // 결석 입력 중
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return false;
+  return true;
+}
+
+/** 다른 사람이 올린 내용을 자동으로 따라잡습니다.
+ *  한 번에 3초짜리 요청이라, 너무 자주 하면 앱이 내내 느린 것처럼 느껴집니다.
+ *  최소 20초는 띄웁니다. */
+let _lastRefresh = 0;
+function quietRefresh(){
+  if (!S.data || !safeToRefresh()) return;
+  if (Date.now() - _lastRefresh < 20000) return;
+  _lastRefresh = Date.now();
+  const mySeq = ++S.seq;
+  fetchAll().then(function(data){
+    if (!applyData(data, mySeq)) return;
+    saveSnapshot(data);
+    if (safeToRefresh()) render();
+  }).catch(function(){ /* 조용히 무시 — 다음 기회에 다시 시도 */ });
+}
+/* 창 포커스로도 부르면 폰에서 화면 복귀 한 번에 두 번씩 돕니다. 하나만 씁니다. */
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden){
+    quietRefresh();
+    keepAwake(S.busy);        /* 폰은 화면이 꺼졌다 켜지면 화면 잠금 해제가 풀립니다 */
+  }
+});
+setInterval(quietRefresh, 60000);
+
+/* ═══════════════ 모달 ═══════════════ */
+function openSheet(inner){
+  $('modalRoot').innerHTML = '<div class="backdrop" id="bd"><div class="sheet" role="dialog" aria-modal="true">'
+    + '<button class="shx" id="shX" aria-label="닫기">' + icon('x', 18, 2.4) + '</button>' + inner + '</div></div>';
+  $('bd').onclick = function(e){ if (e.target === $('bd')) closeSheet(); };
+  $('shX').onclick = closeSheet;
+}
+/* 뚝 사라지지 않고 아래로 내려갑니다. 내용은 바로 빈 것으로 치고, 껍데기만 잠깐 더 보여 줍니다. */
+function closeSheet(){
+  const bd = $('bd');
+  if (!bd) return;
+  $('modalRoot').innerHTML = '';
+  bd.onclick = null;
+  bd.removeAttribute('id');
+  Array.prototype.forEach.call(bd.querySelectorAll('[id]'), function(el){ el.removeAttribute('id'); });
+  bd.style.animation = 'none';
+  document.body.appendChild(bd);
+  void bd.offsetWidth;
+  bd.className = 'backdrop leaving';
+  setTimeout(function(){ if (bd.parentNode) bd.parentNode.removeChild(bd); }, 300);
+}
+
+function openAbsenceSheet(part, name){
+  openSheet('<h2>결석 및 면제 입력</h2>'
+    + '<p class="sub">' + esc(part) + ' · ' + esc(name) + '</p>'
+    + '<div class="field"><label>결석한 날</label><input id="aDate" type="date" value="' + today() + '"></div>'
+    + '<div class="field"><label>결석한 시간</label><div class="dur">'
+    +   '<input id="aH" type="number" min="0" max="24" value="0" inputmode="numeric"><span>시간</span>'
+    +   '<input id="aM" type="number" min="0" max="59" value="0" inputmode="numeric"><span>분</span></div></div>'
+    + '<div class="field"><label>그중 면제할 시간 <span class="muted">(선택)</span></label>' + durInputs('aX', '면제') + whyInput('aX')
+    +   '<div class="tiny muted" id="aNeed" style="margin:8px 2px 0"></div></div>'
+    + '<div class="field"><label>결석 사유 <span class="muted">(선택)</span></label>'
+    +   '<input id="aWhy" placeholder="예) 시험, 병원"></div>'
+    + dueField('aDue', '언제까지 채워야 하나요?')
+    + '<button class="btn primary" id="aOk">저장</button>');
+  bindDueField('aDue');
+  const paint = function(){
+    const min = readDur('a'), ex = readDur('aX');
+    $('aNeed').textContent = !ex ? '결석 기록은 그대로 남고 채울 시간만 줄어요'
+      : ex > min ? '결석한 시간보다 길어요' : '영상으로 채울 시간 ' + fmt(min - ex);
+  };
+  $('aH').oninput = $('aM').oninput = $('aXH').oninput = $('aXM').oninput = paint;
+  paint();
+  $('aH').focus();
+  $('aOk').onclick = function(){
+    const min = readDur('a'), ex = readDur('aX');
+    if (min <= 0) return toast('결석 시간을 입력해 주세요', true);
+    if (ex > min) return toast('면제 시간이 결석 시간보다 길어요', true);
+    if (!whyOk('aX')) return;
+    const due = $('aDue').value;
+    if (!dueOk(due)) return;
+    S.lastDue = due;
+    mutate('addAbsence', { part:part, name:name, date:$('aDate').value, due:due,
+                           minutes:min, exempt:ex, exemptWhy:$('aXWhy').value.trim(), reason:$('aWhy').value.trim(), pin:S.admin },
+           fmt(min) + ' 결석 기록 완료' + (ex ? ' · ' + fmt(ex) + ' 면제' : ''));
+  };
+}
+
+/* ══════════ 보관본 · 소리 검사 ══════════
+ * 영상을 올릴 때 하는 일이 네 가지입니다.
+ *   ① 파일지문 — 앞·중간·뒤 1MB씩만 읽어 만드는 짧은 해시. 같은 파일 재업로드를 잡습니다.
+ *   ② 소리 검사 — 음량과 음정으로 '악기 소리로 들린 구간'의 비율을 냅니다.
+ *   ③ 보관본   — 화질을 크게 낮춘 영상(또는 소리)을 만듭니다.
+ *   ④ 업로드   — 1.5MB씩 쪼개 구글 드라이브에 올립니다.
+ *
+ * 기기나 형식 때문에 ②③이 안 되는 경우가 있어서, 되는 데까지만 하고 내려갑니다.
+ * 어느 단계가 실패해도 '길이 기록'은 지금처럼 그대로 됩니다 —
+ * 망이 끊겼다고 단원이 연습 시간을 잃으면 안 되니까요.
+ */
+
+/* 영상·소리를 디코딩해 주는 외부 라이브러리입니다 (MPL-2.0).
+ * import() 를 그대로 쓰면 이 문법을 모르는 구형 브라우저에서 스크립트 전체가
+ * 안 돌아갑니다. new Function 으로 감싸서 '실제로 쓸 때' 읽히게 합니다. */
+const MEDIABUNNY_URL =
+  'https://cdn.jsdelivr.net/npm/mediabunny@1.62.1/dist/bundles/mediabunny.min.mjs';
+let _mbPromise = null, _dynImport = null, _mbTries = 0;
+function loadMediabunny(){
+  if (_mbPromise) return _mbPromise;
+  /* 브라우저는 한 번 실패한 주소를 기억해 두고 다시 받지 않습니다.
+     다시 받을 때는 주소 끝을 살짝 바꿉니다. */
+  const url = MEDIABUNNY_URL + (_mbTries ? '?r=' + _mbTries : '');
+  _mbTries++;
+  _mbPromise = new Promise(function(resolve){
+    try {
+      if (!_dynImport) _dynImport = new Function('u', 'return import(u);');
+      _dynImport(url).then(resolve, function(){
+        /* 망이 잠깐 끊겨 실패한 걸 계속 기억하면 그 뒤로 영영 예비 방식으로만 돕니다.
+           다음에 부를 때 다시 받아 보게 비워 둡니다. */
+        _mbPromise = null;
+        resolve(null);
+      });
+    } catch (e){ resolve(null); }
+  });
+  return _mbPromise;
+}
+
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+/** 초 → "12:30" */
+function clock(t){
+  const s = Math.max(0, Math.round(Number(t) || 0));
+  return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+}
+function sizeText(bytes){
+  const n = Number(bytes) || 0;
+  if (n >= 1073741824) return (n / 1073741824).toFixed(1) + 'GB';
+  if (n >= 1048576) return Math.round(n / 1048576) + 'MB';
+  return Math.max(1, Math.round(n / 1024)) + 'KB';
+}
+
+/** 이벤트 한 번 기다리기 (시간이 지나면 포기) */
+function once(el, ev, ms){
+  return new Promise(function(res, rej){
+    let settled = false;
+    const clean = function(){
+      clearTimeout(timer);
+      el.removeEventListener(ev, ok);
+      el.removeEventListener('error', bad);
+    };
+    const ok  = function(){ if (settled) return; settled = true; clean(); res(); };
+    const bad = function(){ if (settled) return; settled = true; clean(); rej(new Error('읽지 못했습니다')); };
+    const timer = setTimeout(function(){
+      if (settled) return; settled = true; clean(); rej(new Error('시간이 지났습니다'));
+    }, ms || 10000);
+    el.addEventListener(ev, ok);
+    el.addEventListener('error', bad);
+  });
+}
+
+/* 사파리(아이폰·아이패드·맥)는 "사용자가 직접 누른 그 순간"에만 소리 장치를
+ * 열어 줍니다. 그래서 버튼을 누를 때 미리 깨워 두고, 분석할 때 이걸 다시 씁니다.
+ * 이걸 안 하면 아이폰에서 소리 검사가 통째로 실패합니다. */
+let _ac = null;
+function wakeAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    if (!_ac) _ac = new AC();
+    if (_ac.state === 'suspended') _ac.resume();
+  } catch (e){ _ac = null; }
+  return _ac;
+}
+
+/* 이 기기가 영상을 다시 인코딩할 수 있는지 — 고르기 전에 미리 알려 주려고.
+ * 윈도우 크롬에서 HEVC, 파이어폭스에서 WebCodecs 처럼 기기마다 다릅니다.
+ * 안 되면 소리만 보관하고, 시간 안내도 그에 맞게 바뀝니다. */
+let _canVideo = null;
+function probeVideo(){
+  if (_canVideo !== null) return Promise.resolve(_canVideo);
+  const cfg = { codec: 'avc1.42001f', width: 640, height: 360,
+                codedWidth: 640, codedHeight: 360, bitrate: 250000, framerate: 12 };
+  const ok = function(r){ return !!(r && r.supported); };
+  let chain;
+  try {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined'){
+      chain = Promise.resolve(false);
+    } else {
+      chain = Promise.all([
+        VideoDecoder.isConfigSupported(cfg).then(ok, function(){ return false; }),
+        VideoEncoder.isConfigSupported(cfg).then(ok, function(){ return false; })
+      ]).then(function(r){ return r[0] && r[1]; });
+    }
+  } catch (e){ chain = Promise.resolve(false); }
+  return chain.then(function(v){ _canVideo = v; return v; },
+                    function(){ _canVideo = false; return false; });
+}
+
+function showDeviceNote(){
+  probeVideo().then(function(canVideo){
+    const el = $('devNote');
+    if (!el) return;
+    el.innerHTML = canVideo
+      ? '이 기기에서는 <b>화질을 낮춘 영상</b>으로 보관됩니다.'
+      : '이 기기는 영상 변환을 지원하지 않아 <b>소리만</b> 보관됩니다. '
+        + '시간은 똑같이 인정돼요.';
+  });
+}
+
+/* 변환하는 동안 화면이 꺼지면 브라우저가 멈춰서 변환이 중단됩니다. 막아 둡니다. */
+let _wakeLock = null;
+function keepAwake(on){
+  try {
+    if (on){
+      if (_wakeLock || !navigator.wakeLock) return;
+      navigator.wakeLock.request('screen').then(
+        function(l){ _wakeLock = l; }, function(){ _wakeLock = null; });
+    } else if (_wakeLock){
+      _wakeLock.release();
+      _wakeLock = null;
+    }
+  } catch (e){ _wakeLock = null; }
+}
+/* 폰은 화면이 한 번 꺼지면 잠금 해제가 풀립니다. 돌아왔을 때 다시 잡습니다.
+   (visibilitychange 에서 keepAwake(S.busy) 로 부릅니다) */
+
+
+/* ── ① 파일지문 ──────────────────────────────────────────────
+ * 몇 GB 씩 되는 영상을 전부 읽으면 폰이 버티지 못합니다.
+ * 앞·중간·뒤 1MB씩과 크기·길이만으로 짧은 해시를 만듭니다.
+ * 암호학용은 아니지만, 이 규모(한 학기 수백 개)에서 우연히 겹칠 일은 없습니다.
+ */
+function fnv1a(bytes, seed){
+  let h = seed >>> 0;
+  for (let i = 0; i < bytes.length; i++){
+    h = (h ^ bytes[i]) >>> 0;
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+function hex8(n){ return ('0000000' + (n >>> 0).toString(16)).slice(-8); }
+
+async function fileFingerprint(file, sec){
+  const CH = 1048576;
+  const size = file.size;
+  const midFrom = Math.max(0, Math.floor(size / 2 - CH / 2));
+  const spots = [
+    [0, Math.min(CH, size)],
+    [midFrom, Math.min(size, midFrom + CH)],
+    [Math.max(0, size - CH), size]
+  ];
+
+  let a = 2166136261, b = 1099511628;
+  for (let i = 0; i < spots.length; i++){
+    const from = Math.floor(spots[i][0]), to = Math.floor(spots[i][1]);
+    if (to <= from) continue;
+    const u = new Uint8Array(await file.slice(from, to).arrayBuffer());
+    a = fnv1a(u, a);
+    b = fnv1a(u, (b ^ 2654435769) >>> 0);
+  }
+
+  const tag = String(size) + ':' + String(Math.round((Number(sec) || 0) * 1000));
+  const meta = [];
+  for (let i = 0; i < tag.length; i++) meta.push(tag.charCodeAt(i) & 255);
+  a = fnv1a(meta, a);
+  b = fnv1a(meta, b);
+  return hex8(a) + hex8(b);
+}
+
+
+/* ── ② 소리 검사 ──────────────────────────────────────────────
+ * 50ms 마다 음량(dB)과 음정 또렷함을 재고,
+ *   · 주변 소음보다 확실히 큰 소리가 나고
+ *   · 음높이가 잡히는 (= 악기처럼 들리는)
+ * 구간이 전체의 몇 %인지 셉니다. 쉼표·악장 사이 쉬는 건 연습이 끊긴 게
+ * 아니니 3초 이하 공백은 메웁니다.
+ *
+ * 이 방법으로 말소리·TV·유튜브 연주 재생을 완벽히 가려낼 수는 없습니다.
+ * 그래서 결과는 '판정'이 아니라 책임학번이 들어볼 영상을 골라 주는 표시이고,
+ * 최종 판단은 보관본을 듣고 사람이 합니다.
+ */
+const AN_SR    = 16000;   // 분석용 샘플레이트
+const AN_HOP   = 800;     // 50ms 간격
+const AN_WIN   = 1600;    // 100ms 창
+const AN_DEC   = 4;       // 음정은 4kHz 로 더 줄여 계산 (1시간 영상도 버티게)
+const AN_LAG0  = 4;       // 4kHz 기준 1000Hz
+const AN_LAG1  = 67;      // 4kHz 기준 약 60Hz (첼로 최저음)
+const AN_PITCH = 0.75;    // 이 이상이면 '음높이가 잡힌다'로 봅니다
+/* 적어도 이만큼 다른 음이 나와야 '연습'으로 봅니다.
+   에어컨·냉장고·환풍기는 음높이가 또렷해서 예전 방식으로는 100% 연주로 셌는데,
+   한두 가지 음에만 머무른다는 점이 연습과 다릅니다. */
+const AN_NOTES = 3;
+const AN_GAP   = 60;      // 3초(=60프레임) 이하 공백은 메웁니다
+const AN_DEAD  = -62;     // 이보다 조용하면 음정 계산을 건너뜁니다 (속도)
+
+/**
+ * '소리가 있다'고 볼 기준선(dB)을 정합니다.
+ *
+ * 조용한 구간 대비 12dB 위를 쓰는 게 기본이지만, 처음부터 끝까지 연주한 영상은
+ * 조용한 구간이 아예 없어서 연주 소리 자체가 기준선이 돼 버립니다
+ * (그러면 열심히 한 사람이 0% 로 나옵니다). 그래서 '큰 소리보다 20dB 아래'를
+ * 같이 보고 둘 중 낮은 쪽을 씁니다. 반대로 영상 전체가 조용하기만 하면
+ * 기준선이 한없이 내려가므로, 절대 기준(-58dB)으로 바닥을 받칩니다.
+ */
+function soundGate(db){
+  const sorted = db.slice().sort(function(a, b){ return a - b; });
+  const quiet = sorted[Math.floor(sorted.length * 0.1)];
+  const loud  = sorted[Math.floor(sorted.length * 0.9)];
+  return Math.max(Math.min(quiet + 12, loud - 20), -58);
+}
+
+function rmsDb(w){
+  let s = 0;
+  for (let i = 0; i < w.length; i++) s += w[i] * w[i];
+  const r = Math.sqrt(s / w.length);
+  return r > 1e-7 ? 20 * Math.log10(r) : -120;
+}
+
+/** 자기상관 최대값과 그때의 주기 — 악기 소리처럼 음높이가 또렷하면 c 가 1에 가깝습니다.
+ *  lag 은 '몇 번째 샘플마다 반복되는가'로, 음높이가 바뀌면 같이 바뀝니다. */
+function pitchConf(w){
+  const n = Math.floor(w.length / AN_DEC);
+  if (n < AN_LAG1 + 16) return 0;
+  const x = new Float32Array(n);
+  for (let i = 0; i < n; i++){
+    let s = 0;
+    for (let k = 0; k < AN_DEC; k++) s += w[i * AN_DEC + k];
+    x[i] = s / AN_DEC;
+  }
+  let best = 0, bestLag = 0;
+  for (let lag = AN_LAG0; lag <= AN_LAG1; lag++){
+    const m = n - lag;
+    let dot = 0, e = 0;
+    for (let i = 0; i < m; i++){
+      const v = x[i];
+      dot += v * x[i + lag];
+      e += v * v;
+    }
+    if (e > 1e-10){
+      const c = dot / e;
+      if (c > best){ best = c; bestLag = lag; }
+    }
+  }
+  return { c: best, lag: bestLag };
+}
+
+/** 잡힌 음이 몇 가지나 됐는지. 연습하면 음이 계속 바뀌지만
+ *  기계 소리는 한두 가지에 머뭅니다. */
+function distinctPitches(lags){
+  const count = {};
+  let voiced = 0;
+  for (let i = 0; i < lags.length; i++){
+    const g = lags[i];
+    if (!g) continue;
+    voiced++;
+    count[g] = (count[g] || 0) + 1;
+  }
+  /* 2초도 안 되는 소리로는 판단하지 않습니다 */
+  if (voiced < 40) return 99;
+
+  /* 이웃한 주기는 같은 음이 흔들린 것으로 보고 한쪽으로 모읍니다 */
+  const merged = {};
+  Object.keys(count).forEach(function(k){
+    const n = Number(k), here = count[n];
+    const left = count[n - 1] || 0, right = count[n + 1] || 0;
+    const home = (left > here || right > here) ? (left >= right ? n - 1 : n + 1) : n;
+    merged[home] = (merged[home] || 0) + here;
+  });
+
+  let kinds = 0;
+  Object.keys(merged).forEach(function(k){ if (merged[k] / voiced >= 0.05) kinds++; });
+  return kinds;
+}
+
+/** 어떤 샘플레이트의 소리든 16kHz 모노로 줄입니다. */
+function resampleMono(c0, c1, len, sr){
+  const step = sr / AN_SR;
+  if (step <= 1){
+    /* 원본이 16kHz 보다 낮으면 가장 가까운 값을 씁니다 */
+    const outLen = Math.max(0, Math.floor(len / step));
+    const out = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++){
+      const k = Math.min(len - 1, Math.floor(i * step));
+      out[i] = c1 ? (c0[k] + c1[k]) * 0.5 : c0[k];
+    }
+    return out;
+  }
+  const outLen = Math.max(0, Math.floor(len / step));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++){
+    const a = Math.floor(i * step);
+    const b = Math.min(len, Math.floor((i + 1) * step));
+    let s = 0, c = 0;
+    for (let k = a; k < b; k++){
+      s += c1 ? (c0[k] + c1[k]) * 0.5 : c0[k];
+      c++;
+    }
+    out[i] = c ? s / c : 0;
+  }
+  return out;
+}
+function bufferToMono16k(buffer){
+  return resampleMono(
+    buffer.getChannelData(0),
+    buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null,
+    buffer.length, buffer.sampleRate);
+}
+
+/** 0/1 배열에 과반 필터 — 한두 프레임 깜빡이는 걸 지웁니다. */
+function majority(arr, rad){
+  const n = arr.length, out = new Uint8Array(n), w = rad * 2 + 1;
+  const at = function(i){ return arr[Math.min(n - 1, Math.max(0, i))]; };
+  let sum = 0;
+  for (let k = -rad; k <= rad; k++) sum += at(k);
+  for (let i = 0; i < n; i++){
+    if (i > 0){ sum -= at(i - rad - 1); sum += at(i + rad); }
+    out[i] = (sum * 2 > w) ? 1 : 0;
+  }
+  return out;
+}
+/** 짧은 공백 메우기 — 쉼표·악장 사이 쉬는 걸 '안 했다'로 보지 않게 */
+function closeGaps(arr, maxGap){
+  const n = arr.length, out = new Uint8Array(arr);
+  let i = 0;
+  while (i < n){
+    if (out[i]){ i++; continue; }
+    let j = i;
+    while (j < n && !out[j]) j++;
+    if (i > 0 && j < n && (j - i) <= maxGap){
+      for (let k = i; k < j; k++) out[k] = 1;
+    }
+    i = j;
+  }
+  return out;
+}
+
+/** 음량 곡선을 256칸 1비트로 — 다시 인코딩한 같은 영상을 알아보는 지문 */
+function envelopeFp(db, bins){
+  const n = db.length;
+  if (n < bins) return '';
+  const v = new Float64Array(bins);
+  for (let b = 0; b < bins; b++){
+    const s = Math.floor(b * n / bins);
+    const e = Math.max(s + 1, Math.floor((b + 1) * n / bins));
+    let m = -200;
+    for (let i = s; i < e && i < n; i++) if (db[i] > m) m = db[i];
+    v[b] = m;
+  }
+  const sorted = Array.prototype.slice.call(v).sort(function(x, y){ return x - y; });
+  const mid = sorted[Math.floor(bins / 2)];
+  let out = '';
+  for (let b = 0; b < bins; b += 4){
+    let nib = 0;
+    for (let k = 0; k < 4; k++) if (v[b + k] > mid) nib |= (1 << k);
+    out += nib.toString(16);
+  }
+  return out;
+}
+/** 지문 두 개가 몇 비트 다른지 (작을수록 같은 영상) */
+function fpDistance(a, b){
+  if (!a || !b || a.length !== b.length) return 999;
+  let d = 0;
+  for (let i = 0; i < a.length; i++){
+    let x = (parseInt(a[i], 16) ^ parseInt(b[i], 16)) & 15;
+    while (x){ d += (x & 1); x >>= 1; }
+  }
+  return d;
+}
+
+function createAnalyzer(){
+  const db = [], pc = [], lg = [];
+  let tail = new Float32Array(0), idx = 0;
+
+  function push(mono){
+    let x = mono;
+    if (tail.length){
+      const m = new Float32Array(tail.length + mono.length);
+      m.set(tail, 0); m.set(mono, tail.length);
+      x = m;
+    }
+    let i = 0;
+    while (i + AN_WIN <= x.length){
+      const w = x.subarray(i, i + AN_WIN);
+      const d = rmsDb(w);
+      db.push(d);
+      /* 음정은 두 프레임에 한 번만, 아주 조용한 구간은 아예 건너뜁니다.
+         1시간짜리를 폰에서 돌려도 끝나야 하니까요. */
+      if (d < AN_DEAD){ pc.push(0); lg.push(0); }
+      else if ((idx & 1) === 0){
+        const p = pitchConf(w);
+        pc.push(p.c); lg.push(p.lag);
+      } else {
+        pc.push(pc.length ? pc[pc.length - 1] : 0);
+        lg.push(lg.length ? lg[lg.length - 1] : 0);
+      }
+      idx++;
+      i += AN_HOP;
+    }
+    tail = x.slice(i);
+  }
+
+  function finish(){
+    const n = db.length;
+    if (n < 8) return null;
+    const gate = soundGate(db);
+
+    const raw = new Uint8Array(n);
+    const voicedLags = [];
+    for (let i = 0; i < n; i++){
+      raw[i] = (db[i] > gate && pc[i] >= AN_PITCH) ? 1 : 0;
+      if (raw[i]) voicedLags.push(lg[i]);
+    }
+    /* 같은 음만 계속되면 연습이 아닙니다. 시간은 그대로 인정하되
+       책임학번 화면에 '같은 음만 계속됨'으로 띄워 줍니다. */
+    const drone = distinctPitches(voicedLags) < AN_NOTES;
+    const on = closeGaps(majority(raw, 5), AN_GAP);
+
+    let cnt = 0;
+    for (let i = 0; i < n; i++) cnt += on[i];
+
+    const span = AN_HOP / AN_SR;
+    const segs = [];
+    let i2 = 0;
+    while (i2 < n){
+      if (on[i2]){ i2++; continue; }
+      let j = i2;
+      while (j < n && !on[j]) j++;
+      if ((j - i2) * span >= 20){
+        segs.push({ from: Math.round(i2 * span), to: Math.round(j * span) });
+      }
+      i2 = j;
+    }
+    let maxQuiet = 0;
+    segs.forEach(function(g){ if (g.to - g.from > maxQuiet) maxQuiet = g.to - g.from; });
+    const big = segs.slice()
+      .sort(function(a, b){ return (b.to - b.from) - (a.to - a.from); })
+      .slice(0, 5)
+      .sort(function(a, b){ return a.from - b.from; });
+
+    return { ratio: cnt / n, maxQuiet: maxQuiet, silences: big,
+             fp: envelopeFp(db, 256), quality: drone ? '정밀·한음' : '정밀' };
+  }
+
+  return { push: push, finish: finish,
+           raw: function(){ return { db: db, pc: pc, lg: lg }; } };
+}
+
+/** 소리를 전부 훑어 보는 정밀 검사 (라이브러리가 있을 때) */
+async function analyzePrecise(file, sec, onProgress){
+  const mb = await loadMediabunny();
+  if (!mb) return null;
+  let input = null;
+  try {
+    input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) });
+    const track = await input.getPrimaryAudioTrack();
+    if (!track) return null;
+    if (track.canDecode && !(await track.canDecode())) return null;
+
+    const an = createAnalyzer();
+    const it = new mb.AudioBufferSink(track).buffers()[Symbol.asyncIterator]();
+    for (;;){
+      const step = await it.next();
+      if (step.done) break;
+      const wrapped = step.value;
+      if (!wrapped || !wrapped.buffer) continue;
+      an.push(bufferToMono16k(wrapped.buffer));
+      if (onProgress && sec > 0){
+        onProgress(Math.min(1, (Number(wrapped.timestamp) || 0) / sec));
+      }
+    }
+    return an.finish();
+  } catch (e){
+    return null;
+  } finally {
+    try { if (input && input.dispose) input.dispose(); } catch (e){}
+  }
+}
+
+/** 예비 검사 — 라이브러리가 없을 때. 구간을 띄워 가며 실제로 재생해 소리만 떠 봅니다. */
+async function analyzeSampled(file, sec, onProgress){
+  if (!(sec > 0)) return null;
+  /* 여기서 새로 만들면 아이폰에서 '사용자가 누른 순간'이 이미 지나 있어
+     소리 장치가 잠긴 채로 열립니다. 버튼 누를 때 깨워 둔 걸 그대로 씁니다. */
+  const shared = wakeAudio();
+  if (!shared) return null;
+
+  const url = URL.createObjectURL(file);
+  const v = document.createElement('video');
+  v.src = url;
+  v.preload = 'auto';
+  v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  v.setAttribute('webkit-playsinline', '');
+  let ctx = null, srcNode = null, anaNode = null;
+
+  try {
+    await once(v, 'loadedmetadata', 20000);
+    ctx = shared;
+    if (ctx.state === 'suspended'){ try { await ctx.resume(); } catch (e){} }
+
+    srcNode = ctx.createMediaElementSource(v);
+    const src = srcNode;
+    const ana = ctx.createAnalyser();
+    anaNode = ana;
+    ana.fftSize = 2048;
+    const mute = ctx.createGain();
+    mute.gain.value = 0;     /* 소리는 들리지 않게 — 분석은 이 앞에서 끝납니다 */
+    src.connect(ana);
+    ana.connect(mute);
+    mute.connect(ctx.destination);
+
+    const total = Math.max(8, Math.min(60, Math.round(sec / 20)));
+    const buf = new Float32Array(ana.fftSize);
+    const wins = [];
+    const allDb = [];
+
+    for (let i = 0; i < total; i++){
+      const t = Math.min(Math.max(0, (i + 0.5) * sec / total), Math.max(0, sec - 0.3));
+      v.currentTime = t;
+      try { await once(v, 'seeked', 8000); } catch (e){ /* 못 가면 그 구간은 건너뜁니다 */ }
+      try { await v.play(); } catch (e){ return null; }   /* 재생이 막히면 포기 */
+
+      const an = createAnalyzer();
+      const until = Date.now() + 1200;
+      while (Date.now() < until){
+        ana.getFloatTimeDomainData(buf);
+        an.push(resampleMono(buf, null, buf.length, ctx.sampleRate));
+        await sleep(20);
+      }
+      v.pause();
+
+      const got = an.raw();
+      wins.push(got);
+      for (let k = 0; k < got.db.length; k++) allDb.push(got.db[k]);
+      if (onProgress) onProgress((i + 1) / total);
+    }
+
+    if (!allDb.length) return null;
+    const gate = soundGate(allDb);
+
+    const play = [];
+    const voicedLags = [];
+    for (let i = 0; i < wins.length; i++){
+      const g = wins[i];
+      let hit = 0;
+      for (let k = 0; k < g.db.length; k++){
+        if (g.db[k] > gate && g.pc[k] >= AN_PITCH){
+          hit++;
+          voicedLags.push(g.lg ? g.lg[k] : 0);
+        }
+      }
+      play.push(g.db.length && (hit / g.db.length) >= 0.4 ? 1 : 0);
+    }
+    const drone = distinctPitches(voicedLags) < AN_NOTES;
+
+    let cnt = 0;
+    for (let i = 0; i < play.length; i++) cnt += play[i];
+
+    const unit = sec / play.length;
+    const segs = [];
+    let i3 = 0;
+    while (i3 < play.length){
+      if (play[i3]){ i3++; continue; }
+      let j = i3;
+      while (j < play.length && !play[j]) j++;
+      if ((j - i3) * unit >= 20){
+        segs.push({ from: Math.round(i3 * unit), to: Math.round(j * unit) });
+      }
+      i3 = j;
+    }
+    let maxQuiet = 0;
+    segs.forEach(function(g){ if (g.to - g.from > maxQuiet) maxQuiet = g.to - g.from; });
+
+    /* 표본 검사는 소리지문을 만들지 않습니다 — 정밀 검사 지문과 비교할 수 없으니까요.
+       (파일지문은 그대로 있으니 같은 파일 재업로드는 여전히 잡힙니다) */
+    return {
+      ratio: play.length ? cnt / play.length : 0,
+      maxQuiet: maxQuiet,
+      silences: segs.sort(function(a, b){ return (b.to - b.from) - (a.to - a.from); })
+                    .slice(0, 5).sort(function(a, b){ return a.from - b.from; }),
+      fp: '',
+      quality: drone ? '샘플·한음' : '샘플'
+    };
+  } catch (e){
+    return null;
+  } finally {
+    try { v.pause(); } catch (e){}
+    try { v.src = ''; } catch (e){}
+    try { URL.revokeObjectURL(url); } catch (e){}
+    /* 소리 장치는 여러 영상이 같이 쓰는 것이라 닫지 않습니다.
+       닫아 버리면 두 번째 영상부터 소리 검사가 전부 실패합니다.
+       대신 이 영상에 붙여 둔 선만 끊습니다. */
+    try { if (srcNode) srcNode.disconnect(); } catch (e){}
+    try { if (anaNode) anaNode.disconnect(); } catch (e){}
+  }
+}
+
+
+/* ── ③ 보관본 ────────────────────────────────────────────── */
+
+/* 예전 방식(영상 전체를 푸는 변환)으로 타임랩스를 만들 수 있는 최대 길이.
+   빠른 길이 안 되는 기기에서만 쓰입니다. */
+const SLOW_TL_MAX_MIN = 20;
+
+/** 이 영상을 어떤 식으로 보관할지 — 길면 자동으로 가벼운 쪽으로 내려갑니다.
+ *  slow 가 참이면 예전 방식 기준(20분)으로 봅니다. */
+function archiveKindFor(sec, slow){
+  const q = (S.data && S.data.quality) || '타임랩스';
+  if (q === '소리만') return '소리만';
+  /* 이 기기에서 영상 인코딩이 안 되는 걸 이미 확인했으면 괜히 시도하지 않습니다 */
+  if (_canVideo === false) return '소리만';
+  let maxMin = Number((S.data && S.data.timelapseMaxMin) || SLOW_TL_MAX_MIN);
+  if (slow || !canFast() || q !== '타임랩스') maxMin = Math.min(maxMin, SLOW_TL_MAX_MIN);
+  if (sec / 60 > maxMin) return '소리만';
+  return q;
+}
+
+/** 대략 몇 분 걸리는지 — 미리 알려 주려고.
+ *  예전 방식 숫자는 폰에서 잰 값입니다. 빠른 길은 같은 영상에서 '소리만' 보관보다
+ *  3분의 1쯤 덜 걸리고(소리를 한 번만 풀어서), 타임랩스 장면은 거의 시간을 안 씁니다. */
+function estimateMin(sec, kind){
+  const min = (Number(sec) || 0) / 60;
+  if (canFast() && kind !== '저화질') return Math.max(1, Math.round(min * 0.035 + 0.6));
+  return Math.max(1, Math.round(kind === '소리만' ? min * 0.05 + 0.7 : min * 0.2 + 0.7));
+}
+
+function archiveOpts(mb, kind){
+  const audio = { numberOfChannels: 1, sampleRate: 24000,
+                  quality: new mb.Quality({ bitrate: 24000 }) };
+  if (kind === '저화질'){
+    return { audio: audio,
+             video: { height: 360, fit: 'contain', frameRate: 12,
+                      quality: new mb.Quality({ bitrate: 250000 }) } };
+  }
+  /* 타임랩스 — 30초에 한 장. 화면은 아주 띄엄띄엄이지만 소리는 전 구간 그대로
+     남습니다. 누가 무엇을 했는지 확인하는 데는 이걸로 충분하고 파일이 가벼워집니다. */
+  return { audio: audio,
+           video: { height: 360, fit: 'contain', frameRate: 1 / 30,
+                    quality: new mb.Quality({ bitrate: 40000 }) } };
+}
+
+async function convertWith(file, videoOpts, audioOpts, mime, onProgress){
+  const mb = await loadMediabunny();
+  if (!mb) return null;
+  try {
+    const input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) });
+    const output = new mb.Output({ format: new mb.Mp4OutputFormat(),
+                                   target: new mb.BufferTarget() });
+    const conv = await mb.Conversion.init({ input: input, output: output,
+                                            video: videoOpts, audio: audioOpts });
+    if (!conv.isValid) return null;
+    conv.onProgress = function(pr){ if (onProgress) onProgress(pr); };
+    await conv.execute();
+    const buf = output.target.buffer;
+    if (!buf || !buf.byteLength) return null;
+    return new Blob([buf], { type: mime });
+  } catch (e){
+    return null;
+  }
+}
+
+/** 화면 몇 장을 한 장의 격자 사진으로 — 영상 변환이 안 되는 기기용 */
+async function buildContactSheet(file, sec){
+  const url = URL.createObjectURL(file);
+  const v = document.createElement('video');
+  v.src = url;
+  v.preload = 'metadata';
+  v.muted = true;
+  v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  try {
+    await once(v, 'loadedmetadata', 20000);
+    /* 아이폰·아이패드는 한 번도 재생하지 않은 영상을 캔버스에 그리면
+       검은 칸만 나옵니다. 소리를 끈 재생은 허락되니 잠깐 틀었다 멈춥니다. */
+    try { await v.play(); v.pause(); } catch (e){}
+    const n = Math.max(6, Math.min(60, Math.round(sec / 30)));
+    const cols = 6, cw = 320, chh = 180;
+    const rows = Math.ceil(n / cols);
+    const cv = document.createElement('canvas');
+    cv.width = cols * cw;
+    cv.height = rows * chh;
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    g.fillStyle = '#111';
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.font = 'bold 16px -apple-system, system-ui, sans-serif';
+    g.textBaseline = 'top';
+
+    let drew = 0;
+    for (let i = 0; i < n; i++){
+      const t = Math.min(Math.max(0.1, (i + 0.5) * sec / n), Math.max(0.1, sec - 0.2));
+      v.currentTime = t;
+      try { await once(v, 'seeked', 8000); } catch (e){ continue; }
+      const x = (i % cols) * cw, y = Math.floor(i / cols) * chh;
+      try { g.drawImage(v, x, y, cw, chh); drew++; } catch (e){ continue; }
+      const lab = clock(t);
+      g.fillStyle = 'rgba(0,0,0,.6)';
+      g.fillRect(x + 4, y + 4, 12 + lab.length * 9, 22);
+      g.fillStyle = '#fff';
+      g.fillText(lab, x + 10, y + 7);
+    }
+    if (!drew) return null;
+    /* 기기에 따라 '그려지기는 했는데 전부 검은 칸'인 경우가 있습니다.
+       그런 사진은 남겨 봐야 쓸모가 없으니 실패로 칩니다. */
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = 32; probe.height = 32;
+      const pg = probe.getContext('2d');
+      pg.drawImage(cv, 0, 0, 32, 32);
+      const px = pg.getImageData(0, 0, 32, 32).data;
+      let lo = 255, hi = 0;
+      for (let i = 0; i < px.length; i += 4){
+        const y = (px[i] + px[i + 1] + px[i + 2]) / 3;
+        if (y < lo) lo = y;
+        if (y > hi) hi = y;
+      }
+      if (hi - lo < 8) return null;
+    } catch (e){ /* 읽지 못하면 그냥 넘어갑니다 */ }
+    return await new Promise(function(res){
+      cv.toBlob(function(b){ res(b || null); }, 'image/jpeg', 0.6);
+    });
+  } catch (e){
+    return null;
+  } finally {
+    try { v.src = ''; } catch (e){}
+    try { URL.revokeObjectURL(url); } catch (e){}
+  }
+}
+
+/**
+ * 보관본 만들기 — 되는 것까지 내려갑니다.
+ *   ① 저화질/타임랩스 영상
+ *   ② 소리만 (영상 디코딩이 안 되는 기기)
+ *   ③ 화면 캡처 격자 사진 (라이브러리를 못 불러왔을 때)
+ */
+async function buildArchive(file, sec, kind, onProgress){
+  const mb = await loadMediabunny();
+
+  if (mb && kind !== '소리만'){
+    const opts = archiveOpts(mb, kind);
+    const blob = await convertWith(file, opts.video, opts.audio, 'video/mp4', onProgress);
+    if (blob) return { blob: blob, mime: 'video/mp4', kind: kind };
+  }
+
+  if (mb){
+    const opts = archiveOpts(mb, '소리만');
+    const blob = await convertWith(file, { discard: true }, opts.audio, 'audio/mp4', onProgress);
+    if (blob) return { blob: blob, mime: 'audio/mp4', kind: '소리' };
+  }
+
+  if (onProgress) onProgress(0.5);
+  const sheet = await buildContactSheet(file, sec);
+  if (onProgress) onProgress(1);
+  if (sheet) return { blob: sheet, mime: 'image/jpeg', kind: '캡처' };
+  return null;
+}
+
+
+/* ── 빠른 길 (검사 + 보관본을 한 번에) ─────────────────────────
+ * 예전 방식에서 시간이 가장 많이 들던 곳은 두 군데였습니다.
+ *   · 소리를 두 번 풀었습니다 — 검사할 때 한 번, 보관본 만들 때 또 한 번.
+ *   · 타임랩스를 만들려고 영상의 '모든 장면'을 풀었습니다.
+ *     10분 영상이면 1만 8천 장을 풀어서 그중 20장만 썼습니다.
+ *
+ * 빠른 길은
+ *   · 소리를 한 번만 풀어서 검사와 보관본에 같이 씁니다.
+ *   · 30초마다 '키프레임'(앞 장면 없이 혼자 풀리는 장면) 하나씩만 풉니다.
+ *     폰 카메라는 1~2초마다 키프레임을 넣으니 원하는 자리와 거의 같은 장면입니다.
+ *     10분 영상이면 1만 8천 장 대신 20장입니다.
+ * 그래서 타임랩스가 거의 공짜가 되어, 20분 넘는 영상도 화면이 남습니다.
+ *
+ * 이 기기에서 안 되는 게 하나라도 있으면 null 을 돌려주고 예전 방식이 그대로 이어받습니다.
+ */
+const TL_EVERY   = 30;       // 타임랩스: 30초에 한 장
+const TL_NEAR    = 6;        // 키프레임이 이보다 멀리 있으면 그 자리 장면을 직접 풉니다
+const TL_BITRATE = 240000;   // '1초에 한 장' 기준으로 인코딩 → 한 장에 약 30KB
+
+/** 이 기기에 빠른 길에 필요한 게 다 있는지 (파일을 보기 전에 대략) */
+function canFast(){
+  return typeof AudioDecoder !== 'undefined' && typeof AudioEncoder !== 'undefined';
+}
+
+function evenDown(n){ return Math.max(2, Math.floor(n / 2) * 2); }
+
+/** 소리 보관본 형식 — 이 기기에서 되는 것 중 첫 번째.
+ *  앞의 두 개는 예전 방식(변환 도구)이 고르던 것과 같은 순서입니다. 그동안 실제로 써 온
+ *  조합이라 가장 믿을 만합니다. 맥·아이폰의 AAC 는 24kbps 를 '된다'고 해 놓고
+ *  몇 초 뒤에 멈추는 경우가 있어서, 뒤쪽 예비는 32kbps 로 둡니다. */
+async function pickAudioOut(mb){
+  const tries = [['aac', 24000, 24000], ['opus', 24000, 24000],
+                 ['aac', 48000, 32000], ['aac', 44100, 32000]];
+  for (let i = 0; i < tries.length; i++){
+    try {
+      const ok = await mb.canEncodeAudio(tries[i][0], {
+        numberOfChannels: 1, sampleRate: tries[i][1],
+        quality: new mb.Quality({ bitrate: tries[i][2] }) });
+      if (ok) return { codec: tries[i][0], sampleRate: tries[i][1], bitrate: tries[i][2] };
+    } catch (e){}
+  }
+  return null;
+}
+
+/**
+ * 타임랩스 장면만 먼저 만들어 둡니다 (소리보다 훨씬 빨리 끝납니다).
+ * 인코더에는 '1초에 한 장'이라고 알려 주고, 파일에 넣을 때 30초 간격으로 펼칩니다.
+ * 30초 간격 그대로 넣으면 기기마다 화질 계산이 제각각이라 장면이 뭉개지기도 합니다.
+ */
+async function encodeTimelapse(mb, track, sec, onProgress){
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+  const dw = track.displayWidth, dh = track.displayHeight;
+  if (!(dw > 0 && dh > 0)) return null;
+  const s = Math.min(1, 640 / Math.max(dw, dh), 360 / Math.min(dw, dh));
+  const W = evenDown(dw * s), H = evenDown(dh * s);
+  const cfg = { codec: 'avc1.42001f', width: W, height: H, bitrate: TL_BITRATE,
+                framerate: 1, avc: { format: 'avc' } };
+  try {
+    const sup = await VideoEncoder.isConfigSupported(cfg);
+    if (!sup || !sup.supported) return null;
+  } catch (e){ return null; }
+
+  const times = [];
+  for (let t = 0; t < Math.max(1, sec - 0.5); t += TL_EVERY) times.push(t);
+
+  /* 각 자리에서 가장 가까운(앞쪽) 키프레임을 찾습니다. 파일 목차만 보니 금방입니다. */
+  const pk = new mb.EncodedPacketSink(track);
+  const first = await pk.getFirstKeyPacket({ metadataOnly: true });
+  const want = [];
+  for (let i = 0; i < times.length; i++){
+    const kp = (await pk.getKeyPacket(times[i], { metadataOnly: true })) || first;
+    want.push(kp && times[i] - kp.timestamp <= TL_NEAR
+      ? kp.timestamp
+      : Math.max(times[i], first ? first.timestamp : 0));
+  }
+
+  const sink = new mb.CanvasSink(track, { width: W, height: H, fit: 'contain', poolSize: 2 });
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  g.font = 'bold 15px -apple-system, system-ui, sans-serif';
+  g.textBaseline = 'top';
+
+  const chunks = [];
+  let meta0 = null, encErr = null;
+  const enc = new VideoEncoder({
+    output: function(chunk, meta){
+      chunks.push(chunk);
+      if (!meta0 && meta && meta.decoderConfig) meta0 = meta;
+    },
+    error: function(e){ encErr = e || new Error('encode'); }
+  });
+  try {
+    enc.configure(cfg);
+    let i = 0;
+    for await (const wc of sink.canvasesAtTimestamps(want)){
+      if (encErr) throw encErr;
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, W, H);
+      if (wc && wc.canvas) g.drawImage(wc.canvas, 0, 0, W, H);
+      /* 보관본을 볼 때 원본 몇 분 몇 초 장면인지 바로 알 수 있게 */
+      const lab = clock(times[i]);
+      g.fillStyle = 'rgba(0,0,0,.6)';
+      g.fillRect(4, 4, 12 + lab.length * 9, 22);
+      g.fillStyle = '#fff';
+      g.fillText(lab, 10, 8);
+
+      const vf = new VideoFrame(cv, { timestamp: i * 1000000, duration: 1000000 });
+      enc.encode(vf, { keyFrame: true });
+      vf.close();
+      i++;
+      while (enc.encodeQueueSize > 3 && !encErr) await sleep(5);
+      if (onProgress) onProgress(i / times.length);
+      if (i >= times.length) break;
+    }
+    await enc.flush();
+  } catch (e){
+    return null;
+  } finally {
+    try { if (enc.state !== 'closed') enc.close(); } catch (e){}
+  }
+  if (encErr || !meta0 || chunks.length !== times.length) return null;
+  return { chunks: chunks, meta: meta0, times: times };
+}
+
+/**
+ * 소리 검사와 보관본을 한 번에. kind 는 archiveKindFor 결과.
+ * 돌려주는 것: { analysis, made } — 둘 중 하나만 있을 수도 있습니다.
+ * 소리를 못 풀면 null (예전 방식으로 넘어갑니다).
+ */
+async function fastProcess(file, sec, kind, onProgress){
+  if (!canFast()) return null;
+  const mb = await loadMediabunny();
+  if (!mb) return null;
+
+  let input = null;
+  try {
+    input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) });
+    const aTrack = await input.getPrimaryAudioTrack();
+    if (!aTrack || !(await aTrack.canDecode())) return null;
+
+    const wantArchive = kind === '타임랩스' || kind === '소리만';
+    const aOut = wantArchive ? await pickAudioOut(mb) : null;
+
+    /* ① 타임랩스 장면 (몇 초면 끝납니다) */
+    let tl = null;
+    const vShare = kind === '타임랩스' ? 0.1 : 0;
+    if (kind === '타임랩스'){
+      try {
+        const vTrack = await input.getPrimaryVideoTrack();
+        if (vTrack && (await vTrack.canDecode())){
+          tl = await encodeTimelapse(mb, vTrack, sec, function(p){
+            if (onProgress) onProgress(p * vShare);
+          });
+        }
+      } catch (e){ tl = null; }
+    }
+
+    /* ② 보관본 파일 준비 — 장면도 소리도 못 만들면 검사만 합니다 */
+    let output = null, aSrc = null, archiveOk = false;
+    if (wantArchive && (tl || aOut)){
+      try {
+        output = new mb.Output({ format: new mb.Mp4OutputFormat(), target: new mb.BufferTarget() });
+        let vSrc = null;
+        if (tl){
+          vSrc = new mb.EncodedVideoPacketSource('avc');
+          output.addVideoTrack(vSrc);
+        }
+        if (aOut){
+          aSrc = new mb.AudioBufferSource({
+            codec: aOut.codec,
+            quality: new mb.Quality({ bitrate: aOut.bitrate }),
+            transform: { numberOfChannels: 1, sampleRate: aOut.sampleRate }
+          });
+          output.addAudioTrack(aSrc);
+        }
+        await output.start();
+        if (vSrc){
+          for (let k = 0; k < tl.chunks.length; k++){
+            const t0 = tl.times[k];
+            const t1 = k + 1 < tl.times.length ? tl.times[k + 1] : Math.max(t0 + 1, sec);
+            const p = mb.EncodedPacket.fromEncodedChunk(tl.chunks[k])
+                        .clone({ timestamp: t0, duration: t1 - t0 });
+            await vSrc.add(p, k === 0 ? tl.meta : undefined);
+          }
+        }
+        archiveOk = true;
+      } catch (e){
+        archiveOk = false; aSrc = null;
+      }
+    }
+
+    /* ③ 소리를 한 번 풀어서 — 검사에도 쓰고 보관본에도 넣습니다 */
+    const an = createAnalyzer();
+    const it = new mb.AudioBufferSink(aTrack).buffers()[Symbol.asyncIterator]();
+    for (;;){
+      const step = await it.next();
+      if (step.done) break;
+      const wrapped = step.value;
+      if (!wrapped || !wrapped.buffer) continue;
+      an.push(bufferToMono16k(wrapped.buffer));
+      if (aSrc){
+        /* 보관본이 중간에 실패해도 검사는 끝까지 합니다 */
+        try { await aSrc.add(wrapped.buffer); }
+        catch (e){ aSrc = null; archiveOk = false; }
+      }
+      if (onProgress && sec > 0){
+        onProgress(vShare + (1 - vShare) * Math.min(1, (Number(wrapped.timestamp) || 0) / sec));
+      }
+    }
+    const analysis = an.finish();
+
+    let made = null;
+    if (output && archiveOk){
+      try {
+        await output.finalize();
+        const buf = output.target.buffer;
+        if (buf && buf.byteLength){
+          made = tl
+            ? { blob: new Blob([buf], { type: 'video/mp4' }), mime: 'video/mp4', kind: '타임랩스' }
+            : { blob: new Blob([buf], { type: 'audio/mp4' }), mime: 'audio/mp4', kind: '소리' };
+        }
+      } catch (e){ made = null; }
+    } else if (output){
+      try { await output.cancel(); } catch (e){}
+    }
+    if (!analysis && !made) return null;
+    return { analysis: analysis, made: made };
+  } catch (e){
+    return null;
+  } finally {
+    try { if (input && input.dispose) input.dispose(); } catch (e){}
+  }
+}
+
+
+/* ── ④ 업로드 ────────────────────────────────────────────── */
+function blobToB64(blob){
+  return new Promise(function(res, rej){
+    const fr = new FileReader();
+    fr.onload = function(){
+      const s = String(fr.result || '');
+      const i = s.indexOf(',');
+      res(i >= 0 ? s.slice(i + 1) : '');
+    };
+    fr.onerror = function(){ rej(new Error('보관본 조각을 읽지 못했습니다.')); };
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function uploadArchive(meta, made, onProgress){
+  const blob = made.blob;
+  const begin = await call('beginArchive', {
+    part: meta.part, name: meta.name, date: meta.date, seconds: meta.seconds,
+    mime: made.mime, kind: made.kind, total: blob.size,
+    /* 조각 하나마다 서버를 한 번씩 거칩니다. 앱(github.io)에서는 크게 보내
+       오가는 횟수를 줄입니다 (1.5MB → 4MB). 서버가 받아 줄 크기로 맞춰 돌려줍니다. */
+    chunkHint: MODE === 'api' ? 4194304 : 0
+  });
+  const chunk = Number(begin.chunkBytes) || 1572864;
+  const steps = Math.max(1, Math.ceil(blob.size / chunk));
+  let pos = 0, done = 0;
+
+  while (pos < blob.size){
+    const to = Math.min(blob.size, pos + chunk);
+    const b64 = await blobToB64(blob.slice(pos, to));
+
+    let res = null, err = null;
+    for (let t = 0; t < 3; t++){
+      try {
+        res = await call('putArchiveChunk',
+                         { uploadId: begin.uploadId, start: pos, b64: b64 });
+        break;
+      } catch (e){
+        err = e;
+        await sleep(700 * Math.pow(2, t));   /* 폰 망이 끊겼다 붙는 걸 기다립니다 */
+      }
+    }
+    if (!res) throw err || new Error('보관본을 올리지 못했습니다.');
+
+    done++;
+    if (onProgress) onProgress(Math.min(1, done / steps));
+    if (res.done) return { fileId: res.fileId, url: res.url };
+    pos = (typeof res.next === 'number' && res.next > pos) ? res.next : to;
+  }
+  throw new Error('보관본이 끝까지 올라가지 않았습니다.');
+}
+
+
+/** 영상 한 개에 대해 ①~④를 다 하고, 시트에 넣을 한 줄을 만듭니다. */
+async function processOne(file, sec, meta, report){
+  const out = {
+    filename: file.name, seconds: sec, date: meta.date, memo: '',
+    check: '불가', ratio: null, maxQuiet: 0, quiet: '',
+    fileFp: '', audioFp: '', fileId: '', url: ''
+  };
+
+  report('파일 확인', 0);
+  try { out.fileFp = await fileFingerprint(file, sec); } catch (e){}
+  report('파일 확인', 1);
+
+  /* 빠른 길부터. 안 되면 아래 예전 방식이 그대로 이어받습니다. */
+  let res = null, made = null;
+  try {
+    const fast = await fastProcess(file, sec, archiveKindFor(sec),
+      function(p){ report('소리 검사 · 보관본 만들기', p); });
+    if (fast){ res = fast.analysis; made = fast.made; }
+  } catch (e){}
+
+  if (!res){
+    try {
+      res = await analyzePrecise(file, sec, function(p){ report('소리 검사', p); });
+    } catch (e){}
+  }
+  if (!res){
+    try {
+      res = await analyzeSampled(file, sec, function(p){ report('소리 검사 (표본)', p); });
+    } catch (e){}
+  }
+  if (res){
+    out.check = res.quality;
+    out.ratio = res.ratio;
+    out.maxQuiet = res.maxQuiet;
+    out.audioFp = res.fp || '';
+    out.quiet = (res.silences || []).map(function(g){
+      return g.from + '-' + g.to;
+    }).join(',');
+  }
+
+  if (!made){
+    try {
+      made = await buildArchive(file, sec, archiveKindFor(sec, true),
+                                function(p){ report('보관본 만들기', p); });
+    } catch (e){}
+  }
+
+  if (made){
+    try {
+      const up = await uploadArchive(meta, made, function(p){ report('보관본 올리기', p); });
+      out.fileId = up.fileId;
+      out.url = up.url;
+    } catch (e){
+      /* 보관은 실패했지만 길이는 기록합니다. 책임학번 화면에 '보관 실패'로 뜹니다. */
+    }
+  }
+  return out;
+}
+
+
+/* ══════════ 영상 길이 자동 읽기 ══════════
+ * 1시간짜리 영상을 <video> 태그로 열면 브라우저가 파일을 훑어서 오래 걸립니다.
+ * 아이폰·아이패드·맥에서 찍은 영상(.mov/.mp4)은 길이가 파일 안 'mvhd' 라는
+ * 작은 조각에 적혀 있어서, 그 부분 몇 KB만 직접 읽으면 즉시 알 수 있습니다.
+ * 파일 크기와 상관없이 거의 순식간에 끝납니다.
+ * 이 방법이 통하지 않는 형식(webm 등)만 기존 <video> 방식으로 넘깁니다.
+ */
+
+/** MP4/MOV 파일에서 재생 길이(초)를 직접 읽습니다. 못 읽으면 0. */
+async function readMp4Duration(file){
+  const size = file.size;
+  const bytesAt = async function(pos, len){
+    if (pos >= size) return new Uint8Array(0);
+    const buf = await file.slice(pos, Math.min(pos + len, size)).arrayBuffer();
+    return new Uint8Array(buf);
+  };
+  const be32 = function(b, o){
+    return ((b[o] << 24) | (b[o+1] << 16) | (b[o+2] << 8) | b[o+3]) >>> 0;
+  };
+  const be64 = function(b, o){ return be32(b, o) * 4294967296 + be32(b, o + 4); };
+  const type = function(b, o){
+    return String.fromCharCode(b[o], b[o+1], b[o+2], b[o+3]);
+  };
+
+  /* 최상위 조각들을 훑되, 헤더 16바이트씩만 읽습니다.
+     영상 본체(mdat)는 크기만 보고 건너뛰므로 실제로 읽지 않습니다. */
+  let pos = 0, guard = 0;
+  while (pos + 8 <= size && guard++ < 5000){
+    const head = await bytesAt(pos, 16);
+    if (head.length < 8) break;
+    let boxSize = be32(head, 0), headerLen = 8;
+    const boxType = type(head, 4);
+    if (boxSize === 1){
+      if (head.length < 16) break;
+      boxSize = be64(head, 8); headerLen = 16;
+    } else if (boxSize === 0){
+      boxSize = size - pos;
+    }
+    if (boxSize < headerLen) break;
+
+    if (boxType === 'moov'){
+      /* moov 안 첫 조각이 보통 mvhd 입니다. 앞부분만 읽어도 충분합니다. */
+      const moov = await bytesAt(pos + headerLen, Math.min(boxSize - headerLen, 1048576));
+      let p = 0, g2 = 0;
+      while (p + 8 <= moov.length && g2++ < 5000){
+        let bs = be32(moov, p), hl = 8;
+        const bt = type(moov, p + 4);
+        if (bs === 1){
+          if (p + 16 > moov.length) break;
+          bs = be64(moov, p + 8); hl = 16;
+        } else if (bs === 0){
+          bs = moov.length - p;
+        }
+        if (bs < hl) break;
+        if (bt === 'mvhd'){
+          const version = moov[p + hl];
+          let timescale, duration;
+          if (version === 1){
+            if (p + hl + 32 > moov.length) return 0;
+            timescale = be32(moov, p + hl + 20);
+            duration  = be64(moov, p + hl + 24);
+          } else {
+            if (p + hl + 20 > moov.length) return 0;
+            timescale = be32(moov, p + hl + 12);
+            duration  = be32(moov, p + hl + 16);
+          }
+          /* duration 이 0xFFFFFFFF 면 "알 수 없음"을 뜻합니다 */
+          if (!timescale || !duration || duration === 4294967295) return 0;
+          return duration / timescale;
+        }
+        p += bs;
+      }
+      return 0;
+    }
+    pos += boxSize;
+  }
+  return 0;
+}
+
+/** 예비 방법 — MP4/MOV가 아닐 때만 씁니다. */
+function readDurationViaVideo(file){
+  return new Promise(function(resolve){
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    let settled = false;
+    const finish = function(sec){
+      if (settled) return;
+      settled = true; URL.revokeObjectURL(url);
+      resolve(isFinite(sec) && sec > 0 ? sec : 0);
+    };
+    v.preload = 'metadata';
+    v.muted = true;
+    v.onloadedmetadata = function(){ finish(v.duration); };
+    v.onerror = function(){ finish(0); };
+    setTimeout(function(){ finish(v.duration); }, 20000);
+    v.src = url;
+  });
+}
+
+async function readDuration(file){
+  try {
+    const fast = await readMp4Duration(file);
+    if (fast > 0) return fast;
+  } catch (e){ /* 형식이 다르면 아래로 넘어갑니다 */ }
+  return readDurationViaVideo(file);
+}
+
+function openVideoSheet(part, name, wantDue){
+  const st = statsOf(part, name);
+  /* 아직 덜 채운 기한들. 하나라도 날짜가 있으면 어느 기한에 채울 영상인지 고르게 합니다. */
+  const dues = dueStatsOf(part, name).filter(function(b){ return !b.done; });
+  const useDue = dues.some(function(b){ return b.due; });
+  let due = !useDue ? '' : dues.some(function(b){ return (b.due || NO_DUE) === wantDue; })
+          ? wantDue : (dues[0].due || NO_DUE);
+  openSheet('<h2>연습영상 올리기</h2>'
+    + '<p class="sub">' + esc(part) + ' · ' + esc(name)
+    +   (st.has && !st.done ? ' · 남은 시간 ' + fmt(st.left) : '') + '</p>'
+    + '<div id="vDue"></div>'
+    /* 입력칸은 picker 밖에 둡니다. 안에 두면 picker 안을 바꿀 때마다
+       입력칸이 통째로 지워져서, 고르는 중 안내를 띄울 수가 없습니다. */
+    + '<input id="vFile" type="file" accept="video/*" multiple '
+    +   'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">'
+    + '<div id="picker"></div>'
+    + '<div id="vList"></div>'
+    + '<div id="vInfo"><div class="notice">올린 영상은 <b>소리를 자동으로 검사</b>하고, 화질을 크게 낮춘 '
+    +   '<b>보관본</b>을 동아리 드라이브에 남깁니다. 보관본은 책임학번만 볼 수 있고, '
+    +   '공연이 끝나면 지웁니다.</div>'
+    + '<div class="devnote" id="devNote"></div></div>');
+
+  let paintSum = function(){};
+  function paintDue(){
+    if (!useDue) return;
+    $('vDue').innerHTML = '<div class="field"><label>언제까지 채워야 하는 영상인가요?</label><div class="duepick">'
+      + dues.map(function(b){
+          const k = b.due || NO_DUE;
+          return '<button type="button" data-vdue="' + esc(k) + '" aria-pressed="' + (k === due) + '"'
+            + (k === due ? ' class="on"' : '') + '><span class="grow"><span class="when">' + esc(dueText(b.due)) + '</span><span class="tiny muted">'
+            + fmt(b.left) + ' 남음' + (b.due ? ' · ' + ddayBadge(b.due) : '') + '</span></span>'
+            + '<span class="dot">' + icon('check', 16, 3.2) + '</span></button>';
+        }).join('') + '</div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vdue]'), function(b){
+      b.onclick = function(){ due = b.getAttribute('data-vdue'); paintDue(); paintSum(); };
+    });
+  }
+  paintDue();
+
+  showDeviceNote();
+  paintPicker();
+  /* 영상 처리 도구(약 700KB)를 고르는 동안 미리 받아 둡니다.
+     예전에는 '등록하기'를 누른 뒤에야 받기 시작해서 그만큼 더 기다렸습니다. */
+  loadMediabunny();
+
+  /* 기기마다 파일 고르기를 여는 방식이 제각각입니다.
+     label[for] 에만 기대면 일부 안드로이드 브라우저에서 아무 일도 안 일어납니다.
+     직접 click() 을 부르는 쪽이 아이폰·아이패드·맥·윈도우·갤럭시 모두에서 확실합니다. */
+  function paintPicker(){
+    const el = $('picker');
+    if (!el) return;
+    el.innerHTML = '<button class="drop" id="dropArea">' + icon('film', 34, 1.8) + '<b>영상 고르기</b>'
+      + '핸드폰·패드·노트북에 저장된 연습영상을 고르면<br>'
+      + '길이가 자동으로 계산됩니다. 여러 개 한 번에 가능해요.</button>';
+    $('dropArea').onclick = openPicker;
+  }
+
+  function openPicker(){
+    const f = $('vFile');
+    if (!f) return;
+    /* 같은 파일을 다시 고르면 change 가 안 터집니다. 비워 두고 엽니다. */
+    f.value = '';
+    /* 사파리는 "사용자가 누른 바로 그 순간"에만 소리 장치를 열어 줍니다.
+       여기서 깨워 두어야 나중에 소리 검사가 됩니다. */
+    wakeAudio();
+    waiting();
+    f.click();
+    watchCancel();
+  }
+
+  /* 아이폰·아이패드는 사진 앱에서 영상을 꺼내 오는 데 시간이 걸립니다.
+     그동안 화면이 그대로라 "눌린 건가?" 싶게 됩니다. 바로 표시해 줍니다. */
+  function waiting(){
+    const el = $('picker');
+    if (!el) return;
+    el.innerHTML = '<div class="empty">' + loaderArt(true)
+      + '<span id="vProg">영상을 가져오는 중…</span>'
+      + '<div class="sub2" id="vHint">'
+      +   '긴 영상은 1~2분 걸릴 수 있어요</div>'
+      + '<div class="btnrow" style="justify-content:center;margin-top:12px">'
+      +   '<button class="btn ghost" id="vAgain">다시 고르기</button></div></div>';
+    if ($('vAgain')) $('vAgain').onclick = openPicker;
+  }
+
+  /* 고르기를 취소하면 change 가 영영 안 옵니다. 그렇다고 화면을 되돌리면 안 됩니다.
+     아이폰은 사진 앱에서 영상을 꺼내는 데 몇 십 초가 걸리는데, 그동안 files 는
+     계속 비어 있습니다. 빈손이라고 되돌려 버리면 짧은 영상만 되고 긴 영상은
+     "눌러도 아무 일이 없는" 것처럼 보이고, 다시 누르면 꺼내던 것까지 날아갑니다.
+     그래서 안내 문구만 바꾸고, 되돌리는 건 사람이 '다시 고르기'로 정하게 둡니다. */
+  let cancelWatch = null;
+  function watchCancel(){
+    if (cancelWatch) window.removeEventListener('focus', cancelWatch);
+    cancelWatch = function(){
+      window.removeEventListener('focus', cancelWatch);
+      cancelWatch = null;
+      setTimeout(function(){
+        const p = $('vProg');
+        if (!p || p.textContent.indexOf('가져오는 중') < 0) return;   /* 이미 넘어갔음 */
+        const hint = $('vHint');
+        if (hint){
+          hint.innerHTML = '사진 앱에서 영상을 꺼내는 중일 수 있어요. 조금만 기다려 주세요.'
+            + '<br>취소하셨다면 아래 <b>다시 고르기</b>를 눌러 주세요.';
+        }
+      }, 4000);
+    };
+    window.addEventListener('focus', cancelWatch);
+  }
+
+  $('vFile').onchange = function(){
+    const files = Array.prototype.slice.call($('vFile').files);
+    if (!files.length){ paintPicker(); return; }
+    $('picker').innerHTML = '<div class="empty">' + loaderArt(true)
+      + '<span id="vProg">영상 길이를 읽는 중… 0 / ' + files.length + '</span></div>';
+
+    let readCount = 0;
+    Promise.all(files.map(function(f){
+      return readDuration(f).then(function(sec){
+        readCount++;
+        const prog = $('vProg');
+        if (prog) prog.textContent = '영상 길이를 읽는 중… ' + readCount + ' / ' + files.length;
+        return { file:f, sec:sec, date:dateOf(f.lastModified) };
+      });
+    })).then(function(items){
+      /* 길이는 앱이 파일에서 직접 읽은 값만 씁니다. 손으로 넣을 수 없습니다. */
+      const good = items.filter(function(it){ return it.sec > 0; });
+      const bad  = items.filter(function(it){ return !(it.sec > 0); });
+
+      let h = '';
+      items.forEach(function(it){
+        const failed = !(it.sec > 0);
+        const kind = failed ? '' : archiveKindFor(it.sec);
+        h += '<div class="filecard' + (failed ? ' bad' : '') + '">'
+           +   '<div class="fname">' + icon('film', 22, 1.8) + esc(it.file.name) + '</div>'
+           + (failed
+              ? '<div class="failmsg"><b>길이를 읽지 못했습니다.</b>'
+                + '이 파일은 등록되지 않습니다. 영상을 다시 올려 주세요 — '
+                + '사진 앱·갤러리에서 <b style="display:inline">원본</b>을 다시 고르거나, 다시 촬영해서 올리면 됩니다. '
+                + '<b style="display:inline">MP4 · MOV</b> 형식이 가장 확실합니다.</div>'
+              : '<div class="measured">'
+                + '<div>영상 길이<b>' + fmt(it.sec/60) + '</b>'
+                +   '<div class="auto">파일에서 자동으로 읽음</div></div>'
+                + '<div>촬영한 날<b>' + esc(prettyDate(it.date)) + '</b></div>'
+                + '</div>'
+                + '<div class="est">소리 검사 + '
+                + (kind === '소리만' ? '소리 보관' : '저화질 영상 보관')
+                + ' · 약 ' + estimateMin(it.sec, kind) + '분 걸려요</div>')
+           + '</div>';
+      });
+
+      if (!good.length){
+        h += '<div class="excluded">등록할 수 있는 영상이 없습니다.</div>'
+           + '<button class="btn primary" id="vAgain2">영상 다시 고르기</button>'
+           + '<div class="btnrow"><button class="btn ghost" id="vCancel">취소</button></div>';
+      } else {
+        const tot = good.reduce(function(s,x){ return s + x.sec; }, 0) / 60;
+        const mins = good.reduce(function(s,x){
+          return s + estimateMin(x.sec, archiveKindFor(x.sec)); }, 0);
+        h += '<div class="field"><label>메모 <span class="muted">(선택)</span></label>'
+           +   '<input id="vMemo" placeholder="예) 2악장 연습"></div>'
+           + (bad.length ? '<div class="excluded">' + bad.length
+                           + '개는 길이를 읽지 못해 제외됩니다.</div>' : '')
+           + '<div class="sub" id="vSum" style="text-align:center;margin:2px 0 12px"></div>'
+           + '<button class="btn primary" id="vOk">'
+           +   good.length + '개 등록하기 (' + fmt(tot) + ')</button>'
+           + '<div class="sub" style="text-align:center;margin:9px 0 0">'
+           +   '검사와 보관에 약 ' + mins + '분 걸립니다 · <b>화면을 켠 채로 두세요</b></div>'
+           + '<div class="btnrow"><button class="btn ghost" id="vCancel">취소</button></div>';
+      }
+
+      $('picker').innerHTML = '';
+      $('vList').innerHTML = h;
+      $('vCancel').onclick = closeSheet;
+
+      /* 고른 기한이 바뀌면 이 줄만 다시 씁니다 */
+      paintSum = function(){
+        const el = $('vSum');
+        if (!el) return;
+        const tot = good.reduce(function(s,x){ return s + x.sec; }, 0) / 60;
+        const after = Math.max(0, st.left - tot);
+        const b = dues.filter(function(x){ return useDue && (x.due || NO_DUE) === due; })[0];
+        const okText = '<b style="color:var(--ok)">완료됩니다</b>';
+        let t = '합계 <b>' + fmt(tot) + '</b>';
+        if (b){
+          const l = b.left - tot;
+          t += ' · 등록하면 ' + esc(dueText(b.due)) + ' 채울 시간이 '
+             + (l <= 0.5 ? okText : '<b>' + fmt(l) + '</b> 남아요');
+          if (l < -0.5 && dues.length > 1) t += '<br>넘치는 ' + fmt(-l) + '은 다른 기한에 급한 순서로 채워져요';
+        } else if (st.has){
+          t += ' · 등록하면 ' + (after <= 0 ? okText : '<b>' + fmt(after) + '</b> 남아요');
+        }
+        el.innerHTML = t;
+      };
+      paintSum();
+
+      /* 전부 실패했을 때 다시 고르기 — 같은 입력칸을 그대로 다시 엽니다 */
+      if ($('vAgain2')) $('vAgain2').onclick = function(){
+        $('vList').innerHTML = '';
+        openPicker();
+      };
+
+      if ($('vOk')) $('vOk').onclick = function(){
+        /* 누른 바로 이 순간이 소리 장치를 열 수 있는 유일한 때입니다 (사파리) */
+        wakeAudio();
+        const memo = $('vMemo') ? $('vMemo').value.trim() : '';
+        runUploads(part, name, good, memo, due);
+      };
+    });
+  };
+}
+
+/**
+ * 고른 영상을 하나씩 — 검사하고, 보관본을 만들고, 올리고, 마지막에 한 번에 기록합니다.
+ * 한 번에 여러 개를 동시에 돌리면 폰 메모리가 버티지 못해서 순서대로 합니다.
+ */
+async function runUploads(part, name, items, memo, due){
+  if (S.busy) return;
+  S.busy = true;
+  keepAwake(true);
+
+  const mins = items.reduce(function(s, x){
+    return s + estimateMin(x.sec, archiveKindFor(x.sec)); }, 0);
+
+  $('vList').innerHTML = '';
+  $('vDue').innerHTML = '';
+  $('vInfo').innerHTML = '';
+  if ($('shX')) $('shX').style.display = 'none';
+  $('picker').innerHTML = '<div class="work">'
+    + '<div class="pct"><span id="pPct">0</span><small>%</small></div>'
+    + '<div class="pbar"><span id="pBar" style="width:0%"></span></div>'
+    + '<div class="what" id="pWhat">준비하는 중…</div>'
+    + '<div class="hint">약 ' + mins + '분 · 화면을 켠 채로 두세요<br>중간에 앱을 나가면 처음부터 다시 해야 해요</div></div>';
+
+  const rows = [];
+  try {
+    for (let i = 0; i < items.length; i++){
+      const it = items[i];
+      const head = items.length > 1 ? (i + 1) + '/' + items.length + '번째 · ' : '';
+      const report = function(what, p){
+        const w = $('pWhat'), b = $('pBar'), c = $('pPct');
+        if (!w || !b || !c) return;
+        const pct = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * 100);
+        w.textContent = head + what;
+        b.style.width = pct + '%';
+        c.textContent = pct;
+      };
+      const row = await processOne(it.file, it.sec,
+        { part: part, name: name, date: it.date, seconds: it.sec }, report);
+      row.memo = memo;
+      row.due = due || '';
+      rows.push(row);
+    }
+  } catch (e){
+    S.busy = false;
+    keepAwake(false);
+    toast((e && e.message) || '영상을 처리하지 못했습니다', true);
+    if ($('shX')) $('shX').style.display = '';
+    return;
+  }
+
+  keepAwake(false);
+  S.busy = false;
+  if ($('shX')) $('shX').style.display = '';
+  const tot = rows.reduce(function(s, x){ return s + x.seconds; }, 0) / 60;
+  mutate('addVideos', { part: part, name: name, items: rows, pin: S.admin },
+         '', function(){ openDoneSheet(part, name, fmt(tot), due); });
+}
+
+/** 다 올렸을 때 */
+function openDoneSheet(part, name, amount, due){
+  const list = dueStatsOf(part, name), st = statsOf(part, name);
+  const b = due && list.filter(function(x){ return (x.due || NO_DUE) === due; })[0];
+  const left = b ? b.left : st.left, done = b ? b.done : st.done;
+  const when = b && b.due ? dueText(b.due) + ' ' : '';
+  openSheet('<div class="donebox"><div class="ok"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" '
+    + 'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'
+    + '<div><b>' + esc(amount) + ' 등록했어요</b><span>' + (!st.has ? '연습 기록에 더했어요'
+        : done ? esc(when) + '채울 시간을 다 채웠어요' : esc(when) + fmt(left) + ' 남았어요') + '</span></div></div>'
+    + '<button class="btn primary" id="doneOk">확인</button>');
+  $('doneOk').onclick = closeSheet;
+}
+
+/* ═══════════════ 시작 ═══════════════ */
+$('backBtn').onclick = function(){
+  if (S.tab === 'member'){
+    /* 단원용은 어디서든 기본화면으로 (검색어도 비웁니다) */
+    S.mview = { name:'home', part:null, person:null };
+    S.query = '';
+  } else {
+    S.aview = { name:'dash', part:null, person:null };
+  }
+  render();
+};
+$('reloadBtn').onclick = function(){ load(true); };
+$('tabMember').onclick = function(){ S.tab = 'member'; render(); };
+$('tabAdmin').onclick  = function(){ S.tab = 'admin';  render(); };
+
+/* 들어올 때마다 3초를 빈 화면으로 기다리지 않도록, 마지막으로 받은 내용을
+ * 기기에 적어 둡니다. 다음에 열면 그 화면이 바로 뜨고 뒤에서 최신으로 바뀝니다.
+ * 책임학번 전용 정보(검사 결과·지문·보관링크)는 적지 않습니다 — 폰을 잠깐
+ * 빌려준 사이에 남아 있으면 안 되는 것들입니다. */
+const SNAP_KEY = 'sev-snap-1';
+function saveSnapshot(d){
+  if (!d || !d.roster) return;
+  try {
+    store.set('localStorage', SNAP_KEY, JSON.stringify({
+      parts: d.parts, roster: d.roster, absences: d.absences,
+      videos: (d.videos || []).map(function(v){
+        return { id:v.id, part:v.part, name:v.name, seconds:v.seconds,
+                 filename:v.filename, date:v.date, memo:v.memo, due:v.due, ts:v.ts };
+      }),
+      reviews: [], admin: false, ratioBase: d.ratioBase,
+      quality: d.quality, timelapseMaxMin: d.timelapseMaxMin
+    }));
+  } catch (e){ /* 저장 공간이 없으면 그냥 넘어갑니다 */ }
+}
+function loadSnapshot(){
+  try {
+    const d = JSON.parse(store.get('localStorage', SNAP_KEY));
+    return (d && d.roster && d.roster.length) ? d : null;
+  } catch (e){ return null; }
+}
+
+function load(showToast){
+  const mySeq = ++S.seq;
+  const btn = $('reloadBtn');
+  if (btn) btn.className = 'iconbtn spinning';
+  const done = function(){ if (btn) btn.className = 'iconbtn'; };
+  fetchAll().then(function(data){
+    done();
+    if (!applyData(data, mySeq)) return;
+    saveSnapshot(data);
+    /* 명단에서 빠진 사람이 저장돼 있으면 해제 */
+    if (S.me && !S.data.roster.some(function(r){
+      return r.part === S.me.part && r.name === S.me.name; })) setMe(null);
+    render();
+    if (showToast) toast('최신 정보로 새로고침했습니다');
+  }).catch(function(e){
+    done();
+    if (S.data){ toast('새로고침하지 못했습니다', true); return; }
+    document.body.className = 'root';
+    $('app').innerHTML = '<div class="card"><div class="empty">'
+      + '불러오지 못했습니다.<br>' + esc((e && e.message) || '인터넷 연결을 확인해 주세요.')
+      + '</div><div style="padding:0 14px 16px">'
+      + '<button class="btn primary" id="retryBtn">다시 시도</button></div></div>';
+    $('retryBtn').onclick = function(){
+      document.body.className = 'root booting';
+      $('app').innerHTML = '<div class="loading">' + loaderArt() + '<div>연습 기록을 불러오는 중</div></div>';
+      load(false);
+    };
+  });
+}
+
+if (!ONLINE) $('demoBar').style.display = 'block';
+
+/* ═══════════════ 홈 화면 앱 ═══════════════
+ * 앱 주소(github.io)로 열면 홈 화면에 설치할 수 있게 안내하고,
+ * 한 번 연 화면은 기기에 담아 두어 다음부터는 바로 뜹니다(sw.js).
+ * 구글 주소로 들어온 사람에게는 APP_URL 이 정해져 있을 때만 앱 주소를 알려 줍니다.
+ */
+const STANDALONE = (function(){
+  try {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true;
+  } catch (e){ return false; }
+})();
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
+            || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let _installEvt = null;
+
+function paintInstallBar(){
+  const bar = $('installBar');
+  if (!bar) return;
+  let h = '';
+  if (!STANDALONE && !store.get('localStorage', 'sev-install-off')){
+    if (MODE === 'gas' && APP_URL){
+      h = '<b>앱으로 쓰면 더 빨리 열려요.</b> 앱 주소를 열고 홈 화면에 추가해 두세요.'
+        + '<a href="' + esc(APP_URL) + '" target="_top">앱 열기</a>';
+    } else if (MODE === 'api' && _installEvt){
+      h = '홈 화면에 <b>앱으로 설치</b>해 두면 바로 열려요.'
+        + '<button class="go" id="instGo">설치</button>';
+    } else if (MODE === 'api' && IS_IOS){
+      h = '<b>앱처럼 쓰기</b> — 사파리 아래(또는 위) <b>공유 버튼</b> → <b>홈 화면에 추가</b>';
+    }
+  }
+  if (!h){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  bar.innerHTML = '<span class="grow">' + h + '</span>'
+    + '<button class="x" id="instX" aria-label="안내 닫기">' + icon('x', 16, 2.4) + '</button>';
+  bar.style.display = 'flex';
+  $('instX').onclick = function(){
+    store.set('localStorage', 'sev-install-off', '1');
+    paintInstallBar();
+  };
+  if ($('instGo')) $('instGo').onclick = function(){
+    const ev = _installEvt;
+    _installEvt = null;
+    if (ev && ev.prompt){
+      ev.prompt();
+      if (ev.userChoice) ev.userChoice.then(paintInstallBar, paintInstallBar);
+    }
+    paintInstallBar();
+  };
+}
+/* 안드로이드 크롬·삼성인터넷·PC 크롬은 '설치'를 직접 띄울 수 있습니다 */
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  _installEvt = e;
+  paintInstallBar();
+});
+window.addEventListener('appinstalled', function(){
+  _installEvt = null;
+  store.set('localStorage', 'sev-install-off', '1');
+  paintInstallBar();
+});
+if (MODE === 'api' && 'serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){ /* 없어도 앱은 그대로 돕니다 */ });
+  });
+}
+paintInstallBar();
+
+/* 아이폰 사파리는 이 줄이 있어야 버튼을 누르는 순간의 효과(:active)가 보입니다 */
+document.addEventListener('touchstart', function(){}, { passive:true });
+
+/* 기억해 둔 내용이 있으면 기다리지 않고 바로 그립니다.
+   seq 는 건드리지 않으므로 곧 도착할 진짜 응답이 이걸 덮어씁니다. */
+const _snap = loadSnapshot();
+if (_snap){
+  S.data = _snap;
+  buildWarnIndex();
+  try { render(); } catch (e){ S.data = null; }
+}
+load(false);
+</script>
+</body>
+</html>
